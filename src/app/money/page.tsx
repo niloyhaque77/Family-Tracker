@@ -1,64 +1,39 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import Navigation from "../components/Navigation";
-
-const familyMembers = [
-  { name: "Muku", avatar: "🌙", color: "bg-sky-500/20 text-sky-200" },
-  { name: "Mishapu", avatar: "🌸", color: "bg-pink-500/20 text-pink-200" },
-  { name: "Isu", avatar: "🦋", color: "bg-cyan-500/20 text-cyan-200" },
-  { name: "Borapu", avatar: "🌻", color: "bg-amber-500/20 text-amber-200" },
-  { name: "Niloy", avatar: "🦊", color: "bg-orange-500/20 text-orange-200" },
-  { name: "Maiza", avatar: "🐼", color: "bg-violet-500/20 text-violet-200" },
-  { name: "Ammu", avatar: "🌷", color: "bg-rose-500/20 text-rose-200" },
-] as const;
+import { useEffect, useState, type FormEvent } from "react";
+import { familyMembers } from "../member-data";
+import MemberAvatar from "../components/MemberAvatar";
+import { useMemberAvatars } from "../components/AvatarProvider";
+import { useFinanceRecords } from "../components/FinanceProvider";
+import {
+  activeRecords,
+  backupFundTarget,
+  calculateBackupFund,
+  calculateHouseRent,
+  houseRentTarget,
+  type FinanceCategory,
+  type FinanceKind,
+  type FinanceRecord,
+} from "../finance-data";
 
 const rentMembers = ["Boro Mama", "Mishapu", "Isu"] as const;
-const rentAvatars: Record<string, string> = {
-  "Boro Mama": "👨‍🦳",
-  Mishapu: "🌸",
-  Isu: "🦋",
-};
-const monthlyTarget = 44000;
 const customNameOption = "__custom_name__";
 
-type Category = "House Rent" | "Bazar" | "Backup";
-type EntryKind =
-  | "rent-contribution"
-  | "landlord-payment"
-  | "bazar-contribution"
-  | "backup-add"
-  | "backup-use"
-  | "admin-audit";
-
-type MoneyEntry = {
-  id: string;
-  category: Category;
-  kind: EntryKind;
-  name: string;
-  amount: number;
-  note: string;
-  date: string;
-  time: string;
-  createdAt: number;
-  action?: string;
-};
-
 type EditValues = { id: string; name: string; amount: string; note: string };
-type HistoryEntry = MoneyEntry & { categoryLabel: string };
+type HistoryEntry = FinanceRecord & { categoryLabel: string };
 
 function formatTaka(amount: number) {
   return `\u09F3${amount.toLocaleString("en-BD")}`;
 }
 
 function makeEntry(
-  category: Category,
-  kind: EntryKind,
+  category: FinanceCategory,
+  kind: FinanceKind,
   name: string,
   amount: number,
   note: string,
   action?: string,
-): MoneyEntry {
+): FinanceRecord {
   const now = new Date();
   return {
     id: `${now.getTime()}-${Math.random().toString(36).slice(2)}`,
@@ -75,6 +50,7 @@ function makeEntry(
       hour12: false,
     }),
     createdAt: now.getTime(),
+    monthKey: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
     action,
   };
 }
@@ -105,22 +81,6 @@ function StatusBadge({
   );
 }
 
-function Avatar({ name, className = "" }: { name: string; className?: string }) {
-  const member = familyMembers.find((person) => person.name === name);
-  const avatar = member?.avatar ?? rentAvatars[name] ?? "👤";
-  const color = member?.color ?? "bg-white/10 text-white";
-
-  return (
-    <span
-      aria-label={`${name} avatar`}
-      role="img"
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl ${color} ${className}`}
-    >
-      {avatar}
-    </span>
-  );
-}
-
 function HistoryTable({
   entries,
   isAdmin,
@@ -134,10 +94,10 @@ function HistoryTable({
   entries: HistoryEntry[];
   isAdmin: boolean;
   editing: EditValues | null;
-  onEdit: (entry: MoneyEntry) => void;
-  onDelete: (entry: MoneyEntry) => void;
+  onEdit: (entry: FinanceRecord) => void;
+  onDelete: (entry: FinanceRecord) => void;
   onEditChange: (field: "name" | "amount" | "note", value: string) => void;
-  onSave: (event: FormEvent<HTMLFormElement>, entry: MoneyEntry) => void;
+  onSave: (event: FormEvent<HTMLFormElement>, entry: FinanceRecord) => void;
   onCancel: () => void;
 }) {
   if (entries.length === 0) {
@@ -195,10 +155,10 @@ function FragmentRows({
   entry: HistoryEntry;
   isAdmin: boolean;
   editing: EditValues | null;
-  onEdit: (entry: MoneyEntry) => void;
-  onDelete: (entry: MoneyEntry) => void;
+  onEdit: (entry: FinanceRecord) => void;
+  onDelete: (entry: FinanceRecord) => void;
   onEditChange: (field: "name" | "amount" | "note", value: string) => void;
-  onSave: (event: FormEvent<HTMLFormElement>, entry: MoneyEntry) => void;
+  onSave: (event: FormEvent<HTMLFormElement>, entry: FinanceRecord) => void;
   onCancel: () => void;
 }) {
   const isEditing = editing?.id === entry.id;
@@ -209,7 +169,7 @@ function FragmentRows({
       <tr className="border-b border-white/5 last:border-0">
         <td className="px-3 py-4">
           <span className="inline-flex items-center gap-2 font-medium">
-            <Avatar name={entry.name} className="h-8 w-8 text-base" />
+            <MemberAvatar name={entry.name} />
             {entry.name}
           </span>
         </td>
@@ -305,49 +265,49 @@ function FragmentRows({
 }
 
 export default function MoneyPage() {
-  const [entries, setEntries] = useState<MoneyEntry[]>([]);
-  const [activeMember, setActiveMember] = useState("Muku");
+  const { records, ready, storageError, appendRecord, updateRecords } = useFinanceRecords();
+  const [currentMonthKey, setCurrentMonthKey] = useState<string | null>(null);
+  const { currentMember } = useMemberAvatars();
   const [rentName, setRentName] = useState<string>(rentMembers[0]);
   const [rentAmount, setRentAmount] = useState("");
   const [rentNote, setRentNote] = useState("");
   const [landlordPaymentAmount, setLandlordPaymentAmount] = useState("");
   const [landlordPaymentNote, setLandlordPaymentNote] = useState("");
-  const [bazarName, setBazarName] = useState<string>(familyMembers[0].name);
+  const [bazarName, setBazarName] = useState<string>(familyMembers[0]);
   const [customBazarName, setCustomBazarName] = useState("");
   const [bazarAmount, setBazarAmount] = useState("");
   const [bazarNote, setBazarNote] = useState("");
-  const [backupName, setBackupName] = useState<string>(familyMembers[0].name);
+  const [backupName, setBackupName] = useState<string>(familyMembers[0]);
   const [customBackupName, setCustomBackupName] = useState("");
   const [backupAmount, setBackupAmount] = useState("");
   const [backupNote, setBackupNote] = useState("");
-  const [backupUseName, setBackupUseName] = useState<string>(familyMembers[4].name);
-  const [backupUseAmount, setBackupUseAmount] = useState("");
-  const [backupUseNote, setBackupUseNote] = useState("");
   const [editing, setEditing] = useState<EditValues | null>(null);
 
-  const isAdmin = activeMember === "Niloy";
-  const rentContributions = entries.filter((entry) => entry.kind === "rent-contribution");
-  const rentPayments = entries.filter((entry) => entry.kind === "landlord-payment");
-  const rentCollected = rentContributions.reduce((sum, entry) => sum + entry.amount, 0);
-  const rentPaid = rentPayments.reduce((sum, entry) => sum + entry.amount, 0);
-  const rentUnpaid = Math.max(rentCollected - rentPaid, 0);
-  const backupAdds = entries.filter((entry) => entry.kind === "backup-add");
-  const backupUses = entries.filter((entry) => entry.kind === "backup-use");
-  const backupBalance =
-    backupAdds.reduce((sum, entry) => sum + entry.amount, 0) -
-    backupUses.reduce((sum, entry) => sum + entry.amount, 0);
-  const bazarContributions = entries.filter((entry) => entry.kind === "bazar-contribution");
-  const thisMonth = new Date();
+  useEffect(() => {
+    const updateMonth = () => {
+      const now = new Date();
+      setCurrentMonthKey(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
+    };
+    updateMonth();
+    const intervalId = window.setInterval(updateMonth, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  const isAdmin = currentMember === "Niloy";
+  const rentContributions = activeRecords(records, "rent-contribution");
+  const rentSummary = calculateHouseRent(records);
+  const rentCollected = rentSummary.collected;
+  const rentPaid = rentSummary.paidToLandlord;
+  const rentUnpaid = rentSummary.remaining;
+  const bazarContributions = activeRecords(records, "bazar-contribution");
+  const backupSummary = calculateBackupFund(records);
+  const backupBalance = backupSummary.balance;
   const hasBazarThisMonth = bazarContributions.some((entry) => {
-    const entryDate = new Date(entry.createdAt);
-    return (
-      entryDate.getMonth() === thisMonth.getMonth() &&
-      entryDate.getFullYear() === thisMonth.getFullYear()
-    );
+    return currentMonthKey !== null && entry.monthKey === currentMonthKey;
   });
 
   const rentStatus =
-    rentCollected >= monthlyTarget
+    rentCollected >= houseRentTarget
       ? { label: "Target reached", color: "green" as const }
       : rentCollected > 0
         ? { label: "In progress", color: "yellow" as const }
@@ -358,20 +318,26 @@ export default function MoneyPage() {
       ? { label: "No contributions this month", color: "yellow" as const }
       : { label: "No contribution records", color: "red" as const };
   const backupStatus =
-    backupBalance === monthlyTarget
+    backupBalance === backupFundTarget
       ? { label: "Full", color: "green" as const }
-      : backupBalance > monthlyTarget
+      : backupBalance > backupFundTarget
         ? { label: "Above target", color: "green" as const }
         : backupBalance > 0
           ? { label: "Partial", color: "yellow" as const }
           : { label: "Empty", color: "red" as const };
+  const landlordPaymentStatus =
+    rentPaid >= houseRentTarget
+      ? "Paid"
+      : rentPaid > 0
+        ? "Pending �- partial payment recorded"
+        : "Pending";
 
   function addRentContribution(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = Number(rentAmount);
-    if (!Number.isFinite(amount) || amount <= 0) return;
+    if (!ready || !rentMembers.includes(rentName as (typeof rentMembers)[number]) || !Number.isFinite(amount) || amount <= 0) return;
     const entry = makeEntry("House Rent", "rent-contribution", rentName, amount, rentNote);
-    setEntries((current) => [...current, entry]);
+    appendRecord(entry);
     setRentAmount("");
     setRentNote("");
   }
@@ -379,16 +345,16 @@ export default function MoneyPage() {
   function payLandlord(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = Number(landlordPaymentAmount);
-    if (!isAdmin || !Number.isFinite(amount) || amount <= 0 || amount > rentUnpaid) return;
+    if (!ready || !isAdmin || !Number.isFinite(amount) || amount <= 0 || amount > Math.max(houseRentTarget - rentPaid, 0)) return;
     const payment = makeEntry(
-      "House Rent",
+      "Landlord Payment",
       "landlord-payment",
-      activeMember,
+      currentMember,
       amount,
       landlordPaymentNote,
       "Paid to landlord",
     );
-    setEntries((current) => [...current, payment]);
+    appendRecord(payment);
     setLandlordPaymentAmount("");
     setLandlordPaymentNote("");
   }
@@ -397,9 +363,9 @@ export default function MoneyPage() {
     event.preventDefault();
     const amount = Number(bazarAmount);
     const name = bazarName === customNameOption ? customBazarName.trim() : bazarName;
-    if (!name || !Number.isFinite(amount) || amount <= 0) return;
+    if (!ready || !name || !Number.isFinite(amount) || amount <= 0) return;
     const entry = makeEntry("Bazar", "bazar-contribution", name, amount, bazarNote);
-    setEntries((current) => [...current, entry]);
+    appendRecord(entry);
     setBazarAmount("");
     setBazarNote("");
     if (bazarName === customNameOption) setCustomBazarName("");
@@ -409,54 +375,54 @@ export default function MoneyPage() {
     event.preventDefault();
     const amount = Number(backupAmount);
     const name = backupName === customNameOption ? customBackupName.trim() : backupName;
-    if (!name || !Number.isFinite(amount) || amount <= 0) return;
-    if (backupBalance + amount > monthlyTarget) return;
-    const entry = makeEntry("Backup", "backup-add", name, amount, backupNote, "Added to Backup");
-    setEntries((current) => [...current, entry]);
+    if (!ready || !name || !Number.isFinite(amount) || amount <= 0) return;
+    const entry = makeEntry("Backup Fund", "backup-deposit", name, amount, backupNote, "Backup deposit");
+    appendRecord(entry);
     setBackupAmount("");
     setBackupNote("");
     if (backupName === customNameOption) setCustomBackupName("");
   }
 
-  function recordBackupUse(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const amount = Number(backupUseAmount);
-    if (!isAdmin || !Number.isFinite(amount) || amount <= 0 || amount > backupBalance) return;
+  function recordBackupUse() {
+    if (!ready || !isAdmin || backupBalance <= 0) return;
+    if (!window.confirm(`Record Backup Used for ${formatTaka(backupBalance)} and reset the available balance to ৳0? Existing deposits will remain in History.`)) return;
     const entry = makeEntry(
-      "Backup",
+      "Backup Fund",
       "backup-use",
-      backupUseName,
-      amount,
-      backupUseNote,
-      "Used from Backup",
+      currentMember,
+      backupBalance,
+      "Backup Fund was used; a new savings cycle starts at ৳0.",
+      "Backup Used",
     );
-    setEntries((current) => [...current, entry]);
-    setBackupUseAmount("");
-    setBackupUseNote("");
+    appendRecord(entry);
   }
 
   function resetRentRecords() {
-    if (!isAdmin) return;
+    if (!ready || !isAdmin) return;
     const confirmed = window.confirm(
-      "Reset all House Rent contributions and landlord payments in this prototype? The reset will be recorded in House Rent history.",
+      "Reset active House Rent contributions and landlord payments? Existing records will remain visible as voided in History.",
     );
     if (!confirmed) return;
     const audit = makeEntry(
       "House Rent",
       "admin-audit",
-      activeMember,
+      currentMember,
       0,
       "Monthly House Rent records were reset.",
       "Monthly rent reset",
     );
-    setEntries((current) => [
-      ...current.filter((entry) => entry.category !== "House Rent"),
+    updateRecords((current) => [
+      ...current.map((entry) =>
+        entry.kind === "rent-contribution" || entry.kind === "landlord-payment"
+          ? { ...entry, voided: true }
+          : entry,
+      ),
       audit,
     ]);
   }
 
-  function beginEdit(entry: MoneyEntry) {
-    if (!isAdmin || entry.kind === "admin-audit") return;
+  function beginEdit(entry: FinanceRecord) {
+    if (!isAdmin || entry.kind === "admin-audit" || entry.voided) return;
     setEditing({
       id: entry.id,
       name: entry.name,
@@ -465,65 +431,66 @@ export default function MoneyPage() {
     });
   }
 
-  function saveEdit(event: FormEvent<HTMLFormElement>, original: MoneyEntry) {
+  function saveEdit(event: FormEvent<HTMLFormElement>, original: FinanceRecord) {
     event.preventDefault();
-    if (!isAdmin || !editing || editing.id !== original.id) return;
+    if (!ready || !isAdmin || !editing || editing.id !== original.id || original.voided) return;
     const amount = Number(editing.amount);
     const name = editing.name.trim();
     if (!name || !Number.isFinite(amount) || amount <= 0) return;
 
-    if (original.kind === "landlord-payment" && amount > rentCollected - (rentPaid - original.amount)) {
-      window.alert("The landlord payment cannot be more than the unpaid rent.");
+    if (original.kind === "landlord-payment" && amount > houseRentTarget - (rentPaid - original.amount)) {
+      window.alert("The landlord payment cannot exceed the unpaid landlord amount.");
       return;
     }
     if (original.kind === "backup-use" && amount > backupBalance + original.amount) {
       window.alert("Backup money used cannot be more than the available balance.");
       return;
     }
-    if (original.kind === "backup-add" && amount > monthlyTarget - (backupBalance - original.amount)) {
-      window.alert("The Backup balance cannot exceed its target.");
-      return;
-    }
-
     const updated = { ...original, name, amount, note: editing.note.trim() };
     const audit = makeEntry(
       original.category,
       "admin-audit",
-      activeMember,
+      currentMember,
       amount,
       `Edited ${original.name}'s ${original.category} entry from ${formatTaka(original.amount)} to ${formatTaka(amount)}.`,
       "Entry edited",
     );
-    setEntries((current) =>
+    updateRecords((current) =>
       current.map((entry) => (entry.id === original.id ? updated : entry)).concat(audit),
     );
     setEditing(null);
   }
 
-  function deleteEntry(entry: MoneyEntry) {
-    if (!isAdmin || entry.kind === "admin-audit") return;
+  function deleteEntry(entry: FinanceRecord) {
+    if (!ready || !isAdmin || entry.kind === "admin-audit" || entry.voided) return;
+    if (entry.kind === "landlord-payment" && !isAdmin) return;
     if (!window.confirm(`Delete ${entry.category} entry for ${entry.name} (${formatTaka(entry.amount)})?`)) {
       return;
     }
     const audit = makeEntry(
       entry.category,
       "admin-audit",
-      activeMember,
+      currentMember,
       entry.amount,
       `Deleted ${entry.name}'s ${entry.category} entry. Original amount: ${formatTaka(entry.amount)}.`,
       "Entry deleted",
     );
-    setEntries((current) => current.filter((item) => item.id !== entry.id).concat(audit));
+    updateRecords((current) =>
+      current.map((item) => (item.id === entry.id ? { ...item, voided: true } : item)).concat(audit),
+    );
     if (editing?.id === entry.id) setEditing(null);
   }
 
-  function historyFor(category: Category): HistoryEntry[] {
-    return entries
-      .filter((entry) => entry.category === category)
+  function historyFor(category: FinanceCategory): HistoryEntry[] {
+    return records
+      .filter((entry) =>
+        entry.category === category ||
+        (category === "House Rent" && entry.category === "Landlord Payment"),
+      )
       .sort((first, second) => second.createdAt - first.createdAt)
       .map((entry) => ({
         ...entry,
-        categoryLabel: entry.action ?? category,
+        categoryLabel: `${entry.voided ? "Voided �- " : ""}${entry.action ?? entry.category}`,
       }));
   }
 
@@ -533,7 +500,6 @@ export default function MoneyPage() {
 
   return (
     <main className="min-h-screen bg-[#080b14] text-white">
-      <Navigation />
       <div className="mx-auto max-w-6xl space-y-8 p-4 sm:p-6 lg:p-8">
         <header className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#111827] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -542,24 +508,13 @@ export default function MoneyPage() {
               House Rent, Bazar contributions, and Backup Fund.
             </p>
           </div>
-          <label className="text-sm text-gray-300 sm:min-w-56">
-            Prototype profile
-            <select
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white outline-none focus:border-violet-400"
-              value={activeMember}
-              onChange={(event) => setActiveMember(event.target.value)}
-            >
-              {familyMembers.map((member) => (
-                <option key={member.name} value={member.name}>
-                  {member.avatar} {member.name}{member.name === "Niloy" ? " · Admin" : " · Member"}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="text-xs text-yellow-200 sm:basis-full sm:text-right">
-            Demo only: this profile selector is not authentication or real access control.
+          <p className="text-xs text-gray-500 sm:text-right">
+            Financial records are saved in this browser. Niloy&apos;s controls are demo-gated only; this is not secure authorization.
           </p>
         </header>
+
+        {!ready && <p className="rounded-xl border border-white/10 bg-[#111827] p-4 text-sm text-gray-400">Loading saved financial records…</p>}
+        {storageError && <p role="alert" className="rounded-xl border border-amber-300/20 bg-amber-400/10 p-4 text-sm text-amber-100">Browser storage could not be read or written. Financial changes may not persist until storage is available.</p>}
 
         <section
           aria-labelledby="house-rent-heading"
@@ -568,14 +523,37 @@ export default function MoneyPage() {
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
             <div>
               <h2 id="house-rent-heading" className="text-xl font-semibold">HOUSE RENT</h2>
-              <p className="mt-1 text-sm text-gray-400">Monthly target: {formatTaka(monthlyTarget)}</p>
+              <p className="mt-1 text-sm text-gray-400">Monthly target: {formatTaka(houseRentTarget)}</p>
               <div className="mt-3"><StatusBadge {...rentStatus} /></div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:min-w-[620px]">
               <Metric label="Total collected" value={formatTaka(rentCollected)} />
               <Metric label="Paid to landlord" value={formatTaka(rentPaid)} />
-              <Metric label="Remaining unpaid" value={formatTaka(rentUnpaid)} />
+              <Metric label="Remaining to reach target" value={formatTaka(rentUnpaid)} />
             </div>
+          </div>
+
+          <div className="mt-4 rounded-xl bg-white/5 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="text-gray-300">Rent collection progress</span>
+              <span className="text-gray-400">{formatTaka(rentCollected)} / {formatTaka(houseRentTarget)}</span>
+            </div>
+            <div
+              className="mt-3 h-3 overflow-hidden rounded-full bg-white/10"
+              role="progressbar"
+              aria-label="House rent collection progress"
+              aria-valuemin={0}
+              aria-valuemax={houseRentTarget}
+              aria-valuenow={Math.min(rentCollected, houseRentTarget)}
+            >
+              <div className="h-full rounded-full bg-violet-400 transition-[width] duration-500" style={{ width: `${rentSummary.progress}%` }} />
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 px-4 py-3">
+            <span className="text-sm text-gray-400">Landlord payment status</span>
+            <span className={`text-sm font-semibold ${rentPaid >= houseRentTarget ? "text-green-300" : "text-yellow-200"}`}>
+              {landlordPaymentStatus} �- {formatTaka(rentPaid)} / {formatTaka(houseRentTarget)}
+            </span>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -585,7 +563,7 @@ export default function MoneyPage() {
                 .reduce((sum, entry) => sum + entry.amount, 0);
               return (
                 <div key={member} className="flex items-center gap-3 rounded-xl border border-white/10 p-3">
-                  <Avatar name={member} />
+                  <MemberAvatar name={member} />
                   <div><p className="text-sm text-gray-400">{member}</p><p className="font-semibold">{formatTaka(total)}</p></div>
                 </div>
               );
@@ -595,7 +573,7 @@ export default function MoneyPage() {
           <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addRentContribution}>
             <label className="text-sm text-gray-300">Contributor
               <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={rentName} onChange={(event) => setRentName(event.target.value)}>
-                {rentMembers.map((member) => <option key={member} value={member}>{rentAvatars[member]} {member}</option>)}
+                {rentMembers.map((member) => <option key={member} value={member}>{member}</option>)}
               </select>
             </label>
             <AmountInput label="Amount (৳)" value={rentAmount} onChange={setRentAmount} />
@@ -605,10 +583,10 @@ export default function MoneyPage() {
 
           {isAdmin && (
             <div className="mt-6 rounded-xl border border-violet-400/20 bg-violet-500/5 p-4 sm:p-5">
-              <h3 className="font-semibold text-violet-200">Admin controls · Niloy</h3>
+              <h3 className="font-semibold text-violet-200">Admin controls �- Niloy</h3>
               <p className="mt-1 text-xs text-gray-400">These prototype controls are visible only when the demo profile is Niloy.</p>
               <form className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={payLandlord}>
-                <AmountInput label="Pay landlord (৳)" value={landlordPaymentAmount} onChange={setLandlordPaymentAmount} max={rentUnpaid} />
+                <AmountInput label="Landlord payment amount (৳)" value={landlordPaymentAmount} onChange={setLandlordPaymentAmount} max={Math.max(houseRentTarget - rentPaid, 0)} />
                 <TextInput label="Note (optional)" value={landlordPaymentNote} onChange={setLandlordPaymentNote} />
                 <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Record landlord payment</button>
               </form>
@@ -633,8 +611,8 @@ export default function MoneyPage() {
           <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBazarContribution}>
             <label className="text-sm text-gray-300">Contributor
               <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={bazarName} onChange={(event) => setBazarName(event.target.value)}>
-                {familyMembers.map((member) => <option key={member.name} value={member.name}>{member.avatar} {member.name}</option>)}
-                <option value={customNameOption}>👤 Custom Name</option>
+                {familyMembers.map((member) => <option key={member} value={member}>{member}</option>)}
+                <option value={customNameOption}>Custom Name</option>
               </select>
             </label>
             {bazarName === customNameOption && <TextInput label="Custom name" value={customBazarName} onChange={setCustomBazarName} required />}
@@ -651,8 +629,8 @@ export default function MoneyPage() {
         <section aria-labelledby="backup-heading" className="rounded-2xl border border-white/10 bg-[#111827] p-5 sm:p-6">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
             <div>
-              <h2 id="backup-heading" className="text-xl font-semibold">BACKUP</h2>
-              <p className="mt-1 text-sm text-gray-400">Target: {formatTaka(monthlyTarget)}</p>
+              <h2 id="backup-heading" className="text-xl font-semibold">BACKUP FUND</h2>
+              <p className="mt-1 text-sm text-gray-400">Savings target: {formatTaka(backupFundTarget)}</p>
             </div>
             <div className="rounded-xl bg-white/5 p-4 sm:min-w-56">
               <p className="text-sm text-gray-400">Available balance</p>
@@ -660,36 +638,36 @@ export default function MoneyPage() {
               <div className="mt-2"><StatusBadge {...backupStatus} /></div>
             </div>
           </div>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Metric label="Total saved" value={formatTaka(backupBalance)} />
+            <Metric label="Remaining target" value={formatTaka(backupSummary.remaining)} />
+          </div>
+          <div className="mt-4 rounded-xl bg-white/5 p-4">
+            <div className="flex justify-between gap-2 text-sm"><span className="text-gray-300">Savings progress</span><span className="text-gray-400">{formatTaka(backupBalance)} / {formatTaka(backupFundTarget)}</span></div>
+            <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Backup fund savings progress" aria-valuemin={0} aria-valuemax={backupFundTarget} aria-valuenow={Math.min(backupBalance, backupFundTarget)}><div className="h-full rounded-full bg-violet-400 transition-[width] duration-500" style={{ width: `${backupSummary.progress}%` }} /></div>
+          </div>
           <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBackupContribution}>
             <label className="text-sm text-gray-300">Contributor
               <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={backupName} onChange={(event) => setBackupName(event.target.value)}>
-                {familyMembers.map((member) => <option key={member.name} value={member.name}>{member.avatar} {member.name}</option>)}
-                <option value={customNameOption}>👤 Custom Name</option>
+                {familyMembers.map((member) => <option key={member} value={member}>{member}</option>)}
+                <option value={customNameOption}>Custom Name</option>
               </select>
             </label>
             {backupName === customNameOption && <TextInput label="Custom name" value={customBackupName} onChange={setCustomBackupName} required />}
-            <AmountInput label="Add amount (৳)" value={backupAmount} onChange={setBackupAmount} max={Math.max(monthlyTarget - backupBalance, 0)} />
+            <AmountInput label="Add amount (৳)" value={backupAmount} onChange={setBackupAmount} />
             <TextInput label="Note (optional)" value={backupNote} onChange={setBackupNote} />
             <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add to Backup Fund</button>
           </form>
           {isAdmin && (
             <div className="mt-5 rounded-xl border border-violet-400/20 bg-violet-500/5 p-4">
-              <h3 className="font-semibold text-violet-200">Admin controls · Niloy</h3>
-              <form className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={recordBackupUse}>
-                <label className="text-sm text-gray-300">Record money used by
-                  <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={backupUseName} onChange={(event) => setBackupUseName(event.target.value)}>
-                    {familyMembers.map((member) => <option key={member.name} value={member.name}>{member.avatar} {member.name}</option>)}
-                  </select>
-                </label>
-                <AmountInput label="Amount used (৳)" value={backupUseAmount} onChange={setBackupUseAmount} max={backupBalance} />
-                <TextInput label="Note (optional)" value={backupUseNote} onChange={setBackupUseNote} />
-                <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Record Backup use</button>
-              </form>
+              <h3 className="font-semibold text-violet-200">Admin controls �- Niloy</h3>
+              <p className="mt-1 text-sm text-gray-400">This records the entire available balance as used and starts the next savings cycle at ?0. Prior deposits stay in History.</p>
+              <button type="button" disabled={backupBalance <= 0 || !ready} className="mt-4 rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50" onClick={recordBackupUse}>Backup Used - {formatTaka(backupBalance)}</button>
             </div>
           )}
           <div className="mt-7 border-t border-white/10 pt-5">
             <h3 className="font-semibold">Backup History</h3>
-            <HistoryTable entries={historyFor("Backup")} isAdmin={isAdmin} editing={editing} onEdit={beginEdit} onDelete={deleteEntry} onEditChange={onEditChange} onSave={saveEdit} onCancel={() => setEditing(null)} />
+            <HistoryTable entries={historyFor("Backup Fund")} isAdmin={isAdmin} editing={editing} onEdit={beginEdit} onDelete={deleteEntry} onEditChange={onEditChange} onSave={saveEdit} onCancel={() => setEditing(null)} />
           </div>
         </section>
       </div>

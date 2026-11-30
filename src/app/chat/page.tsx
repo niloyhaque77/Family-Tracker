@@ -1,11 +1,7 @@
 
-import Navigation from "../components/Navigation";
-
 export default function ChatPage() {
   return (
     <main className="min-h-screen bg-[#080b14] text-white">
-      <Navigation />
-
       <div className="mx-auto max-w-6xl p-6">
         <h1 className="text-3xl font-bold">Family Chat</h1>
 
