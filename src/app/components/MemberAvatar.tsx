@@ -9,6 +9,8 @@ const defaultPalettes: Record<string, { background: string; hair: string; shirt:
   Mishu: { background: "#fce7f3", hair: "#6b3f35", shirt: "#e879a8" },
   Mitul: { background: "#dcfce7", hair: "#44352d", shirt: "#55a77b" },
   Ishrat: { background: "#ffedd5", hair: "#4b3832", shirt: "#d18750" },
+  Ammu: { background: "#e0f2fe", hair: "#48404a", shirt: "#438caa" },
+  Maiza: { background: "#fce7f3", hair: "#6b3f35", shirt: "#e879a8" },
 };
 
 export default function MemberAvatar({
@@ -21,7 +23,7 @@ export default function MemberAvatar({
   avatarId?: string;
 }) {
   const { avatars } = useMemberAvatars();
-  const avatarId = avatarOverride ?? avatars[name] ?? "default";
+  const avatarId = avatarOverride ?? avatars[name] ?? (name === "Maiza" ? "baby-girl" : "default");
   const option = avatarOptions.find((avatar) => avatar.id === avatarId);
   const palette = defaultPalettes[name] ?? { background: "#312e4b", hair: "#312e3b", shirt: "#a78bfa" };
   const dimensions = size === "lg" ? "h-16 w-16" : "h-11 w-11";

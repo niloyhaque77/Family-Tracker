@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import MemberAvatar from "./MemberAvatar";
 import Navigation from "./Navigation";
 import { familyProfiles } from "../member-data";
@@ -14,7 +13,7 @@ export default function SiteHeader() {
   const { currentMember, clearCurrentMember } = useMemberAvatars();
   const profile = familyProfiles.find((item) => item.name === currentMember);
 
-  if (pathname === "/" || pathname === "/login" || !profile) return null;
+  if (pathname === "/" || pathname === "/login" || pathname === "/welcome" || !profile) return null;
 
   function switchMember() {
     clearCurrentMember();
@@ -25,7 +24,7 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0d1220]/95 text-white shadow-lg shadow-black/10 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/dashboard" className="shrink-0 text-lg font-bold tracking-tight sm:text-xl">
+          <Link href="/welcome" className="shrink-0 text-lg font-bold tracking-tight sm:text-xl">
             Family<span className="text-violet-400">.</span>
           </Link>
           <ProfilePicker profile={profile} onSwitch={switchMember} switchLabel="Switch" className="flex lg:hidden" />

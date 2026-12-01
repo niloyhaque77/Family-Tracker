@@ -4,6 +4,8 @@ export const familyMembers = [
   "Mishu",
   "Mitul",
   "Ishrat",
+  "Ammu",
+  "Maiza",
 ] as const;
 
 export const familyProfiles = familyMembers.map((name) => ({

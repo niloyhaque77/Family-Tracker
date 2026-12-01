@@ -4,11 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
-  { name: "Dashboard", href: "/dashboard" },
+  { name: "Family", href: "/welcome" },
   { name: "House Tracker", href: "/money" },
+  { name: "Rent Calendar", href: "/rent-calendar" },
   { name: "Family Chat", href: "/chat" },
   { name: "History", href: "/history" },
   { name: "Members", href: "/members" },
+  { name: "Info", href: "/info" },
+  { name: "Developer", href: "/developer" },
 ];
 
 export default function Navigation() {
@@ -17,7 +20,9 @@ export default function Navigation() {
   return (
     <nav aria-label="Main navigation" className="flex min-w-0 items-center gap-1 overflow-x-auto">
       {links.map((link) => {
-        const active = pathname === link.href;
+        const active = link.name === "Family"
+          ? pathname === "/welcome" || pathname === "/dashboard"
+          : pathname === link.href;
         return (
           <Link
             key={link.href}

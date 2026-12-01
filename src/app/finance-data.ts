@@ -45,7 +45,20 @@ export function isFinanceRecord(value: unknown): value is FinanceRecord {
 }
 
 export function activeRecords(records: FinanceRecord[], kind: FinanceKind) {
-  return records.filter((record) => record.kind === kind && !record.voided);
+  return visibleRecords(records).filter((record) => record.kind === kind);
+}
+
+/** Hide deleted records and older deletion audits from every user-facing view. */
+export function visibleRecords(records: FinanceRecord[]) {
+  return records.filter((record) => {
+    if (record.voided) return false;
+    if (record.kind !== "admin-audit") return true;
+    return !/\bdelet(?:e|ed|ion)\b/i.test(`${record.action ?? ""} ${record.note}`);
+  });
+}
+
+export function removeFinanceRecord(records: FinanceRecord[], id: string) {
+  return records.filter((record) => record.id !== id);
 }
 
 export function sumAmounts(records: FinanceRecord[]) {

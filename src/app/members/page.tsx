@@ -3,7 +3,7 @@
 import { useState } from "react";
 import MemberAvatar from "../components/MemberAvatar";
 import { useMemberAvatars } from "../components/AvatarProvider";
-import { avatarOptions, familyMembers } from "../member-data";
+import { avatarOptions, familyProfiles, familyMembers } from "../member-data";
 
 export default function MembersPage() {
   const [selectedMember, setSelectedMember] = useState<string>(familyMembers[0]);
@@ -23,7 +23,7 @@ export default function MembersPage() {
         <section aria-labelledby="family-list-heading" className="rounded-2xl border border-white/10 bg-[#111827] p-5 sm:p-6">
           <h2 id="family-list-heading" className="text-lg font-semibold">Select a family member</h2>
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {familyMembers.map((member, index) => (
+            {familyProfiles.map(({ name: member, role }) => (
               <button
                 key={member}
                 type="button"
@@ -38,9 +38,7 @@ export default function MembersPage() {
                 <MemberAvatar name={member} size="lg" />
                 <span>
                   <span className="block font-medium">{member}</span>
-                  <span className="mt-1 block text-xs text-gray-400">
-                    {member === "Niloy" ? "Family Admin" : `Family Member ${index + 1}`}
-                  </span>
+                  <span className="mt-1 block text-xs text-gray-400">{role}</span>
                 </span>
               </button>
             ))}

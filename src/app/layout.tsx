@@ -5,6 +5,8 @@ import { AvatarProvider } from "./components/AvatarProvider";
 import { FinanceProvider } from "./components/FinanceProvider";
 import SiteHeader from "./components/SiteHeader";
 import MemberSessionGate from "./components/MemberSessionGate";
+import SiteFooter from "./components/SiteFooter";
+import { RentPaymentProvider } from "./components/RentPaymentProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,10 +32,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <AvatarProvider>
           <FinanceProvider>
-            <SiteHeader />
-            <MemberSessionGate>
-              <div className="min-w-0 flex-1">{children}</div>
-            </MemberSessionGate>
+            <RentPaymentProvider>
+              <SiteHeader />
+              <MemberSessionGate>
+                <div className="min-w-0 flex-1">{children}</div>
+              </MemberSessionGate>
+              <SiteFooter />
+            </RentPaymentProvider>
           </FinanceProvider>
         </AvatarProvider>
       </body>

@@ -1,22 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import MemberAvatar from "./MemberAvatar";
 import { useMemberAvatars } from "./AvatarProvider";
 import { familyProfiles } from "../member-data";
 
-export default function MemberSelection() {
-  const router = useRouter();
-  const { currentMember, sessionReady, setCurrentMember } = useMemberAvatars();
-
-  useEffect(() => {
-    if (sessionReady && currentMember) router.replace("/dashboard");
-  }, [currentMember, router, sessionReady]);
+export default function MemberSelection({ onOpenIntroduction }: { onOpenIntroduction: () => void }) {
+  const { currentMember, setCurrentMember } = useMemberAvatars();
 
   function chooseMember(name: string) {
     setCurrentMember(name);
-    router.replace("/dashboard");
   }
 
   return (
@@ -38,7 +30,8 @@ export default function MemberSelection() {
               key={name}
               type="button"
               onClick={() => chooseMember(name)}
-              className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-[#111827] p-5 text-left transition hover:-translate-y-0.5 hover:border-violet-400/50 hover:bg-[#171f31] focus:outline-none focus:ring-2 focus:ring-violet-400"
+              aria-pressed={currentMember === name}
+              className={`group flex min-h-28 items-center gap-4 rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-violet-400 ${currentMember === name ? "border-violet-400/60 bg-violet-500/10" : "border-white/10 bg-[#111827] hover:border-violet-400/50 hover:bg-[#171f31]"}`}
             >
               <MemberAvatar name={name} size="lg" />
               <span className="min-w-0">
@@ -47,13 +40,18 @@ export default function MemberSelection() {
                   {role}
                 </span>
               </span>
-              <span aria-hidden="true" className="ml-auto text-gray-500 transition group-hover:translate-x-1 group-hover:text-violet-200">→</span>
+              <span aria-hidden="true" className="ml-auto text-gray-500 transition group-hover:translate-x-1 group-hover:text-violet-200">&rarr;</span>
             </button>
           ))}
         </div>
         <p className="mt-8 text-center text-xs text-gray-500">
-          This device remembers the selected profile. It does not verify identity.
+          {currentMember ? `Current profile on this device: ${currentMember}.` : "Your selected profile is remembered on this device."} This is a convenience selector, not identity verification.
         </p>
+        <div className="mt-4 text-center">
+          <button type="button" onClick={onOpenIntroduction} className="rounded-lg px-3 py-2 text-sm text-cyan-200/80 transition hover:bg-white/5 hover:text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-200">
+            Read the introduction again
+          </button>
+        </div>
       </section>
     </main>
   );

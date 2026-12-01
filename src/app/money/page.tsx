@@ -11,6 +11,8 @@ import {
   calculateBackupFund,
   calculateHouseRent,
   houseRentTarget,
+  removeFinanceRecord,
+  visibleRecords,
   type FinanceCategory,
   type FinanceKind,
   type FinanceRecord,
@@ -223,7 +225,7 @@ function FragmentRows({
                 />
               </label>
               <label className="text-xs text-gray-400">
-                Amount (৳)
+                Amount (BDT)
                 <input
                   required
                   min="0.01"
@@ -265,7 +267,7 @@ function FragmentRows({
 }
 
 export default function MoneyPage() {
-  const { records, ready, storageError, appendRecord, updateRecords } = useFinanceRecords();
+  const { records, ready, storageError, appendRecord, consumeBackupFund, updateRecords } = useFinanceRecords();
   const [currentMonthKey, setCurrentMonthKey] = useState<string | null>(null);
   const { currentMember } = useMemberAvatars();
   const [rentName, setRentName] = useState<string>(rentMembers[0]);
@@ -305,6 +307,9 @@ export default function MoneyPage() {
   const hasBazarThisMonth = bazarContributions.some((entry) => {
     return currentMonthKey !== null && entry.monthKey === currentMonthKey;
   });
+  const bazarThisMonthTotal = bazarContributions
+    .filter((entry) => currentMonthKey !== null && entry.monthKey === currentMonthKey)
+    .reduce((total, entry) => total + entry.amount, 0);
 
   const rentStatus =
     rentCollected >= houseRentTarget
@@ -329,20 +334,21 @@ export default function MoneyPage() {
     rentPaid >= houseRentTarget
       ? "Paid"
       : rentPaid > 0
-        ? "Pending �- partial payment recorded"
+        ? "Pending - partial payment recorded"
         : "Pending";
 
-  function addRentContribution(event: FormEvent<HTMLFormElement>) {
+  async function addRentContribution(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = Number(rentAmount);
     if (!ready || !rentMembers.includes(rentName as (typeof rentMembers)[number]) || !Number.isFinite(amount) || amount <= 0) return;
     const entry = makeEntry("House Rent", "rent-contribution", rentName, amount, rentNote);
-    appendRecord(entry);
-    setRentAmount("");
-    setRentNote("");
+    if (await appendRecord(entry)) {
+      setRentAmount("");
+      setRentNote("");
+    }
   }
 
-  function payLandlord(event: FormEvent<HTMLFormElement>) {
+  async function payLandlord(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = Number(landlordPaymentAmount);
     if (!ready || !isAdmin || !Number.isFinite(amount) || amount <= 0 || amount > Math.max(houseRentTarget - rentPaid, 0)) return;
@@ -354,53 +360,50 @@ export default function MoneyPage() {
       landlordPaymentNote,
       "Paid to landlord",
     );
-    appendRecord(payment);
-    setLandlordPaymentAmount("");
-    setLandlordPaymentNote("");
+    if (await appendRecord(payment)) {
+      setLandlordPaymentAmount("");
+      setLandlordPaymentNote("");
+    }
   }
 
-  function addBazarContribution(event: FormEvent<HTMLFormElement>) {
+  async function addBazarContribution(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = Number(bazarAmount);
     const name = bazarName === customNameOption ? customBazarName.trim() : bazarName;
     if (!ready || !name || !Number.isFinite(amount) || amount <= 0) return;
     const entry = makeEntry("Bazar", "bazar-contribution", name, amount, bazarNote);
-    appendRecord(entry);
-    setBazarAmount("");
-    setBazarNote("");
-    if (bazarName === customNameOption) setCustomBazarName("");
+    if (await appendRecord(entry)) {
+      setBazarAmount("");
+      setBazarNote("");
+      if (bazarName === customNameOption) setCustomBazarName("");
+    }
   }
 
-  function addBackupContribution(event: FormEvent<HTMLFormElement>) {
+  async function addBackupContribution(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = Number(backupAmount);
     const name = backupName === customNameOption ? customBackupName.trim() : backupName;
     if (!ready || !name || !Number.isFinite(amount) || amount <= 0) return;
     const entry = makeEntry("Backup Fund", "backup-deposit", name, amount, backupNote, "Backup deposit");
-    appendRecord(entry);
-    setBackupAmount("");
-    setBackupNote("");
-    if (backupName === customNameOption) setCustomBackupName("");
+    if (await appendRecord(entry)) {
+      setBackupAmount("");
+      setBackupNote("");
+      if (backupName === customNameOption) setCustomBackupName("");
+    }
   }
 
-  function recordBackupUse() {
-    if (!ready || !isAdmin || backupBalance <= 0) return;
-    if (!window.confirm(`Record Backup Used for ${formatTaka(backupBalance)} and reset the available balance to ৳0? Existing deposits will remain in History.`)) return;
-    const entry = makeEntry(
-      "Backup Fund",
-      "backup-use",
-      currentMember,
-      backupBalance,
-      "Backup Fund was used; a new savings cycle starts at ৳0.",
-      "Backup Used",
-    );
-    appendRecord(entry);
+  async function recordBackupUse() {
+    if (!ready || !isAdmin) return;
+    if (!window.confirm("Use the current available Backup Fund balance and start a new savings cycle from ৳0? Previous deposit records will remain in History.")) return;
+    if (!(await consumeBackupFund(currentMember ?? "Family member"))) {
+      window.alert("Could not use the Backup Fund. Refresh the records and try again.");
+    }
   }
 
-  function resetRentRecords() {
+  async function resetRentRecords() {
     if (!ready || !isAdmin) return;
     const confirmed = window.confirm(
-      "Reset active House Rent contributions and landlord payments? Existing records will remain visible as voided in History.",
+      "Reset active House Rent contributions and landlord payments? Previous entries will be hidden from History and excluded from totals. This does not affect Bazar or Backup Fund records.",
     );
     if (!confirmed) return;
     const audit = makeEntry(
@@ -411,7 +414,7 @@ export default function MoneyPage() {
       "Monthly House Rent records were reset.",
       "Monthly rent reset",
     );
-    updateRecords((current) => [
+    await updateRecords((current) => [
       ...current.map((entry) =>
         entry.kind === "rent-contribution" || entry.kind === "landlord-payment"
           ? { ...entry, voided: true }
@@ -431,7 +434,7 @@ export default function MoneyPage() {
     });
   }
 
-  function saveEdit(event: FormEvent<HTMLFormElement>, original: FinanceRecord) {
+  async function saveEdit(event: FormEvent<HTMLFormElement>, original: FinanceRecord) {
     event.preventDefault();
     if (!ready || !isAdmin || !editing || editing.id !== original.id || original.voided) return;
     const amount = Number(editing.amount);
@@ -455,34 +458,24 @@ export default function MoneyPage() {
       `Edited ${original.name}'s ${original.category} entry from ${formatTaka(original.amount)} to ${formatTaka(amount)}.`,
       "Entry edited",
     );
-    updateRecords((current) =>
+    if (await updateRecords((current) =>
       current.map((entry) => (entry.id === original.id ? updated : entry)).concat(audit),
-    );
-    setEditing(null);
+    )) setEditing(null);
   }
 
-  function deleteEntry(entry: FinanceRecord) {
+  async function deleteEntry(entry: FinanceRecord) {
     if (!ready || !isAdmin || entry.kind === "admin-audit" || entry.voided) return;
     if (entry.kind === "landlord-payment" && !isAdmin) return;
-    if (!window.confirm(`Delete ${entry.category} entry for ${entry.name} (${formatTaka(entry.amount)})?`)) {
+    if (!window.confirm(`Permanently delete this ${entry.category} entry for ${entry.name} (${formatTaka(entry.amount)})? It will disappear from the shared History and totals.`)) {
       return;
     }
-    const audit = makeEntry(
-      entry.category,
-      "admin-audit",
-      currentMember,
-      entry.amount,
-      `Deleted ${entry.name}'s ${entry.category} entry. Original amount: ${formatTaka(entry.amount)}.`,
-      "Entry deleted",
-    );
-    updateRecords((current) =>
-      current.map((item) => (item.id === entry.id ? { ...item, voided: true } : item)).concat(audit),
-    );
-    if (editing?.id === entry.id) setEditing(null);
+    if (await updateRecords((current) => removeFinanceRecord(current, entry.id))) {
+      if (editing?.id === entry.id) setEditing(null);
+    }
   }
 
   function historyFor(category: FinanceCategory): HistoryEntry[] {
-    return records
+    return visibleRecords(records)
       .filter((entry) =>
         entry.category === category ||
         (category === "House Rent" && entry.category === "Landlord Payment"),
@@ -490,7 +483,7 @@ export default function MoneyPage() {
       .sort((first, second) => second.createdAt - first.createdAt)
       .map((entry) => ({
         ...entry,
-        categoryLabel: `${entry.voided ? "Voided �- " : ""}${entry.action ?? entry.category}`,
+        categoryLabel: entry.action ?? entry.category,
       }));
   }
 
@@ -509,12 +502,12 @@ export default function MoneyPage() {
             </p>
           </div>
           <p className="text-xs text-gray-500 sm:text-right">
-            Financial records are saved in this browser. Niloy&apos;s controls are demo-gated only; this is not secure authorization.
+            Financial records sync through Supabase. Admin controls follow the selected profile only; this selector does not verify identity.
           </p>
         </header>
 
         {!ready && <p className="rounded-xl border border-white/10 bg-[#111827] p-4 text-sm text-gray-400">Loading saved financial records…</p>}
-        {storageError && <p role="alert" className="rounded-xl border border-amber-300/20 bg-amber-400/10 p-4 text-sm text-amber-100">Browser storage could not be read or written. Financial changes may not persist until storage is available.</p>}
+        {storageError && <p role="alert" className="rounded-xl border border-amber-300/20 bg-amber-400/10 p-4 text-sm text-amber-100">Could not sync with Supabase. Check the connection and run the provided database script. Unsent changes were kept in the form.</p>}
 
         <section
           aria-labelledby="house-rent-heading"
@@ -552,7 +545,7 @@ export default function MoneyPage() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 px-4 py-3">
             <span className="text-sm text-gray-400">Landlord payment status</span>
             <span className={`text-sm font-semibold ${rentPaid >= houseRentTarget ? "text-green-300" : "text-yellow-200"}`}>
-              {landlordPaymentStatus} �- {formatTaka(rentPaid)} / {formatTaka(houseRentTarget)}
+              {landlordPaymentStatus} - {formatTaka(rentPaid)} / {formatTaka(houseRentTarget)}
             </span>
           </div>
 
@@ -576,17 +569,17 @@ export default function MoneyPage() {
                 {rentMembers.map((member) => <option key={member} value={member}>{member}</option>)}
               </select>
             </label>
-            <AmountInput label="Amount (৳)" value={rentAmount} onChange={setRentAmount} />
+            <AmountInput label="Amount (BDT)" value={rentAmount} onChange={setRentAmount} />
             <TextInput label="Note (optional)" value={rentNote} onChange={setRentNote} />
             <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add rent contribution</button>
           </form>
 
           {isAdmin && (
             <div className="mt-6 rounded-xl border border-violet-400/20 bg-violet-500/5 p-4 sm:p-5">
-              <h3 className="font-semibold text-violet-200">Admin controls �- Niloy</h3>
-              <p className="mt-1 text-xs text-gray-400">These prototype controls are visible only when the demo profile is Niloy.</p>
+              <h3 className="font-semibold text-violet-200">Admin controls - Niloy</h3>
+              <p className="mt-1 text-xs text-gray-400">Admin controls are shown for the Niloy profile. This local selector is not secure authorization.</p>
               <form className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={payLandlord}>
-                <AmountInput label="Landlord payment amount (৳)" value={landlordPaymentAmount} onChange={setLandlordPaymentAmount} max={Math.max(houseRentTarget - rentPaid, 0)} />
+                <AmountInput label="Landlord payment amount (BDT)" value={landlordPaymentAmount} onChange={setLandlordPaymentAmount} max={Math.max(houseRentTarget - rentPaid, 0)} />
                 <TextInput label="Note (optional)" value={landlordPaymentNote} onChange={setLandlordPaymentNote} />
                 <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Record landlord payment</button>
               </form>
@@ -605,6 +598,7 @@ export default function MoneyPage() {
             <div>
               <h2 id="bazar-heading" className="text-xl font-semibold">BAZAR</h2>
               <p className="mt-1 text-sm text-gray-400">Contributions from all seven members; no fixed target.</p>
+              <p className="mt-2 text-sm text-gray-300">This month&apos;s total: <span className="font-semibold text-white">{formatTaka(bazarThisMonthTotal)}</span></p>
             </div>
             <StatusBadge {...bazarStatus} />
           </div>
@@ -616,7 +610,7 @@ export default function MoneyPage() {
               </select>
             </label>
             {bazarName === customNameOption && <TextInput label="Custom name" value={customBazarName} onChange={setCustomBazarName} required />}
-            <AmountInput label="Amount (৳)" value={bazarAmount} onChange={setBazarAmount} />
+            <AmountInput label="Amount (BDT)" value={bazarAmount} onChange={setBazarAmount} />
             <TextInput label="Note (optional)" value={bazarNote} onChange={setBazarNote} />
             <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add bazar contribution</button>
           </form>
@@ -654,15 +648,15 @@ export default function MoneyPage() {
               </select>
             </label>
             {backupName === customNameOption && <TextInput label="Custom name" value={customBackupName} onChange={setCustomBackupName} required />}
-            <AmountInput label="Add amount (৳)" value={backupAmount} onChange={setBackupAmount} />
+            <AmountInput label="Add amount (BDT)" value={backupAmount} onChange={setBackupAmount} />
             <TextInput label="Note (optional)" value={backupNote} onChange={setBackupNote} />
             <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add to Backup Fund</button>
           </form>
           {isAdmin && (
             <div className="mt-5 rounded-xl border border-violet-400/20 bg-violet-500/5 p-4">
-              <h3 className="font-semibold text-violet-200">Admin controls �- Niloy</h3>
-              <p className="mt-1 text-sm text-gray-400">This records the entire available balance as used and starts the next savings cycle at ?0. Prior deposits stay in History.</p>
-              <button type="button" disabled={backupBalance <= 0 || !ready} className="mt-4 rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50" onClick={recordBackupUse}>Backup Used - {formatTaka(backupBalance)}</button>
+              <h3 className="font-semibold text-violet-200">Admin controls - Niloy</h3>
+              <p className="mt-1 text-sm text-gray-400">This records the available balance as used and starts a new savings cycle at zero. Previous deposits remain in History.</p>
+              <button type="button" disabled={!ready} className="mt-4 rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50" onClick={recordBackupUse}>Backup Used - {formatTaka(backupBalance)}</button>
             </div>
           )}
           <div className="mt-7 border-t border-white/10 pt-5">

@@ -56,7 +56,28 @@ export async function GET() {
       );
     }
 
-    return NextResponse.json({ ok: true, message: "Supabase Auth is reachable." });
+    const databaseUrl = new URL("/rest/v1/fp_online_finance_records?select=id&limit=0", projectUrl);
+    const databaseResponse = await fetch(databaseUrl, {
+      method: "GET",
+      headers: {
+        apikey: publishableKey,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+
+    if (!databaseResponse.ok) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Supabase Auth is reachable, but the shared finance table is unavailable. Run the project SQL setup script and check its result.",
+        },
+        { status: 503 },
+      );
+    }
+
+    return NextResponse.json({ ok: true, message: "Supabase Auth and the shared database are reachable." });
   } catch {
     return NextResponse.json(
       {

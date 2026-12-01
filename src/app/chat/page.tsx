@@ -6,14 +6,14 @@ export default function ChatPage() {
         <h1 className="text-3xl font-bold">Family Chat</h1>
 
         <p className="mt-3 text-gray-400">
-          Your private family group conversation.
+              Your shared family group conversation.
         </p>
 
         <div className="mt-8 flex min-h-[400px] flex-col rounded-2xl border border-white/10 bg-[#111827]">
           <div className="border-b border-white/10 p-5">
             <h2 className="font-semibold">Family Group</h2>
             <p className="mt-1 text-sm text-gray-400">
-              5 family members
+              7 family members
             </p>
           </div>
 
@@ -27,7 +27,7 @@ export default function ChatPage() {
           <div className="border-t border-white/10 p-4">
             <input
               type="text"
-              placeholder="Messaging will be enabled soon..."
+              placeholder="Messaging is not available yet"
               disabled
               className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-gray-400 outline-none"
             />

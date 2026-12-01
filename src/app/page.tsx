@@ -1,5 +1,5 @@
-import MemberSelection from "./components/MemberSelection";
+import FamilyEntryFlow from "./components/FamilyEntryFlow";
 
 export default function Home() {
-  return <MemberSelection />;
+  return <FamilyEntryFlow />;
 }
