@@ -19,14 +19,14 @@ export default function MemberAvatar({
   avatarId: avatarOverride,
 }: {
   name: string;
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
   avatarId?: string;
 }) {
   const { avatars } = useMemberAvatars();
   const avatarId = avatarOverride ?? avatars[name] ?? (name === "Maiza" ? "baby-girl" : "default");
   const option = avatarOptions.find((avatar) => avatar.id === avatarId);
   const palette = defaultPalettes[name] ?? { background: "#312e4b", hair: "#312e3b", shirt: "#a78bfa" };
-  const dimensions = size === "lg" ? "h-16 w-16" : "h-11 w-11";
+  const dimensions = size === "sm" ? "h-8 w-8" : size === "lg" ? "h-16 w-16" : "h-11 w-11";
   const background = option?.background ?? palette.background;
   const hair = option?.hair ?? palette.hair;
   const shirt = option?.shirt ?? palette.shirt;

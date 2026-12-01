@@ -1,29 +1,27 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-
-const links = [
-  { name: "Family", href: "/dashboard" },
-  { name: "House Tracker", href: "/money" },
-  { name: "Rent Calendar", href: "/rent-calendar" },
-  { name: "Family Chat", href: "/chat" },
-  { name: "Members", href: "/members" },
-  { name: "Info", href: "/info" },
-  { name: "Developer", href: "/developer" },
-];
+import { isNavActive, portalNavItems } from "./portal-nav";
 
 export default function Navigation() {
   const pathname = usePathname();
   const router = useRouter();
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const activeEl = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (activeEl) {
+      activeEl.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    }
+  }, [pathname]);
 
   return (
     <div className="portal-navigation-wrap">
-      <nav id="portal-main-navigation" aria-label="Main navigation" className="portal-navigation">
-        {links.map((link) => {
-          const active = link.name === "Family"
-            ? pathname === "/welcome" || pathname === "/dashboard"
-            : pathname === link.href;
+      <nav ref={navRef} id="portal-main-navigation" aria-label="Main navigation" className="portal-navigation">
+        {portalNavItems.map((link) => {
+          const active = isNavActive(link.href, pathname);
           return (
             <Link
               key={link.href}
@@ -35,11 +33,12 @@ export default function Navigation() {
               }}
               className={`portal-navigation-link ${
                 active
-                  ? "bg-violet-500/20 font-medium text-violet-200"
-                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+                  ? "font-medium text-violet-100"
+                  : "text-gray-400 hover:bg-white/[0.06] hover:text-white"
               }`}
             >
-              {link.name}
+              {link.icon("h-3.5 w-3.5 shrink-0 opacity-85")}
+              <span>{link.name}</span>
             </Link>
           );
         })}

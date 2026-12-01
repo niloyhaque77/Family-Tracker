@@ -65,19 +65,19 @@ function StatusBadge({
   color: "green" | "yellow" | "red";
 }) {
   const colors = {
-    green: "bg-green-400",
-    yellow: "bg-yellow-300",
-    red: "bg-red-400",
+    green: "bg-emerald-400",
+    yellow: "bg-amber-300",
+    red: "bg-rose-400",
   };
-  const textColors = {
-    green: "text-green-300",
-    yellow: "text-yellow-200",
-    red: "text-red-300",
+  const pillStyles = {
+    green: "border-emerald-400/25 bg-emerald-500/10 text-emerald-200",
+    yellow: "border-amber-300/25 bg-amber-400/10 text-amber-200",
+    red: "border-rose-400/25 bg-rose-500/10 text-rose-200",
   };
 
   return (
-    <span className={`inline-flex items-center gap-2 text-sm font-medium ${textColors[color]}`}>
-      <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${colors[color]}`} />
+    <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${pillStyles[color]}`}>
+      <span aria-hidden="true" className={`h-2 w-2 rounded-full ${colors[color]}`} />
       {label}
     </span>
   );
@@ -104,54 +104,73 @@ function HistoryTable({
 }) {
   if (entries.length === 0) {
     return (
-      <p className="mt-5 rounded-xl bg-white/5 p-4 text-sm text-gray-400">
+      <p className="portal-card-subtle mt-4 rounded-2xl p-4 text-sm text-gray-400">
         No entries yet.
       </p>
     );
   }
 
   return (
-    <div className="mt-5">
+    <div className="mt-4">
       <div className="hidden overflow-x-auto lg:block">
-      <table className="w-full min-w-[720px] text-left text-sm">
-        <thead className="text-xs uppercase tracking-wide text-gray-500">
-          <tr className="border-b border-white/10">
-            <th className="px-3 py-3 font-medium">Name</th>
-            <th className="px-3 py-3 font-medium">Amount</th>
-            <th className="px-3 py-3 font-medium">Category / Action</th>
-            <th className="px-3 py-3 font-medium">Date</th>
-            <th className="px-3 py-3 font-medium">Time</th>
-            <th className="px-3 py-3 font-medium">Notes</th>
-            {isAdmin && <th className="px-3 py-3 font-medium">Admin</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry) => (
-            <FragmentRows
-              key={entry.id}
-              entry={entry}
-              isAdmin={isAdmin}
-              editing={editing}
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onEditChange={onEditChange}
-              onSave={onSave}
-              onCancel={onCancel}
-            />
-          ))}
-        </tbody>
-      </table>
+        <table className="w-full min-w-[720px] text-left text-sm">
+          <thead className="text-xs uppercase tracking-wide text-gray-500">
+            <tr className="border-b border-white/10">
+              <th className="px-3 py-3 font-medium">Name</th>
+              <th className="px-3 py-3 font-medium">Amount</th>
+              <th className="px-3 py-3 font-medium">Category / Action</th>
+              <th className="px-3 py-3 font-medium">Date</th>
+              <th className="px-3 py-3 font-medium">Time</th>
+              <th className="px-3 py-3 font-medium">Notes</th>
+              {isAdmin && <th className="px-3 py-3 font-medium">Admin</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry) => (
+              <FragmentRows
+                key={entry.id}
+                entry={entry}
+                isAdmin={isAdmin}
+                editing={editing}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                onEditChange={onEditChange}
+                onSave={onSave}
+                onCancel={onCancel}
+              />
+            ))}
+          </tbody>
+        </table>
       </div>
       <div className="grid gap-3 lg:hidden">
         {entries.map((entry) => (
-          <MobileHistoryCard key={entry.id} entry={entry} isAdmin={isAdmin} editing={editing} onEdit={onEdit} onDelete={onDelete} onEditChange={onEditChange} onSave={onSave} onCancel={onCancel} />
+          <MobileHistoryCard
+            key={entry.id}
+            entry={entry}
+            isAdmin={isAdmin}
+            editing={editing}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onEditChange={onEditChange}
+            onSave={onSave}
+            onCancel={onCancel}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-function MobileHistoryCard({ entry, isAdmin, editing, onEdit, onDelete, onEditChange, onSave, onCancel }: {
+function MobileHistoryCard({
+  entry,
+  isAdmin,
+  editing,
+  onEdit,
+  onDelete,
+  onEditChange,
+  onSave,
+  onCancel,
+}: {
   entry: HistoryEntry;
   isAdmin: boolean;
   editing: EditValues | null;
@@ -164,31 +183,87 @@ function MobileHistoryCard({ entry, isAdmin, editing, onEdit, onDelete, onEditCh
   const isEditing = editing?.id === entry.id;
 
   return (
-    <article className="transaction-card min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+    <article className="portal-card-subtle transaction-card min-w-0 rounded-2xl p-4">
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <MemberAvatar name={entry.name} />
-          <span className="min-w-0 break-words font-medium">{entry.name}</span>
+          <div className="min-w-0">
+            <span className="block break-words text-sm font-semibold text-white">{entry.name}</span>
+            <span className="mt-0.5 block text-[11px] text-violet-200/80">{entry.categoryLabel}</span>
+          </div>
         </div>
-        <span className="shrink-0 text-right font-semibold tabular-nums">{formatTaka(entry.amount)}</span>
+        <span className="shrink-0 rounded-xl bg-white/[0.05] px-2.5 py-1 text-right text-sm font-bold tabular-nums text-white">
+          {formatTaka(entry.amount)}
+        </span>
       </div>
-      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-        <div><dt className="text-gray-500">Category</dt><dd className="mt-0.5 break-words text-gray-300">{entry.categoryLabel}</dd></div>
-        <div><dt className="text-gray-500">Date and time</dt><dd className="mt-0.5 text-gray-300">{entry.date}<span className="block tabular-nums">{entry.time}</span></dd></div>
-      </dl>
-      {entry.note && <p className="mt-3 break-words border-t border-white/10 pt-3 text-sm text-gray-400"><span className="text-xs text-gray-500">Note · </span>{entry.note}</p>}
+      <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
+        <span>{entry.date}</span>
+        <span className="tabular-nums">{entry.time}</span>
+      </div>
+      {entry.note && (
+        <p className="mt-3 break-words border-t border-white/10 pt-3 text-xs leading-5 text-gray-300">
+          <span className="text-gray-500">Note · </span>
+          {entry.note}
+        </p>
+      )}
       {isAdmin && !isEditing && entry.kind !== "admin-audit" && (
         <div className="mt-3 flex gap-2 border-t border-white/10 pt-3">
-          <button type="button" className="min-h-11 flex-1 rounded-full border border-violet-300/20 px-4 text-sm text-violet-200" onClick={() => onEdit(entry)}>Edit</button>
-          <button type="button" className="min-h-11 flex-1 rounded-full border border-red-300/20 px-4 text-sm text-red-200" onClick={() => onDelete(entry)}>Delete</button>
+          <button
+            type="button"
+            className="min-h-10 flex-1 rounded-xl border border-violet-300/25 bg-violet-500/10 px-4 text-xs font-medium text-violet-200 transition active:scale-95"
+            onClick={() => onEdit(entry)}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            className="min-h-10 flex-1 rounded-xl border border-rose-300/25 bg-rose-500/10 px-4 text-xs font-medium text-rose-200 transition active:scale-95"
+            onClick={() => onDelete(entry)}
+          >
+            Delete
+          </button>
         </div>
       )}
       {isEditing && editing && (
         <form className="mt-4 grid min-w-0 gap-3 border-t border-white/10 pt-4" onSubmit={(event) => onSave(event, entry)}>
-          <label className="text-xs text-gray-400">Name<input required type="text" value={editing.name} onChange={(event) => onEditChange("name", event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-sm text-white" /></label>
-          <label className="text-xs text-gray-400">Amount (BDT)<input required min="0.01" step="0.01" type="number" inputMode="decimal" value={editing.amount} onChange={(event) => onEditChange("amount", event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-sm text-white" /></label>
-          <label className="text-xs text-gray-400">Note (optional)<input type="text" value={editing.note} onChange={(event) => onEditChange("note", event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-sm text-white" /></label>
-          <div className="flex gap-2"><button className="min-h-11 flex-1 rounded-full bg-violet-500 px-4 text-sm font-medium">Save</button><button type="button" className="min-h-11 flex-1 rounded-full bg-white/10 px-4 text-sm" onClick={onCancel}>Cancel</button></div>
+          <label className="text-xs text-gray-400">
+            Name
+            <input
+              required
+              type="text"
+              value={editing.name}
+              onChange={(event) => onEditChange("name", event.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#070a13] px-3 py-3 text-sm text-white"
+            />
+          </label>
+          <label className="text-xs text-gray-400">
+            Amount (BDT)
+            <input
+              required
+              min="0.01"
+              step="0.01"
+              type="number"
+              inputMode="decimal"
+              value={editing.amount}
+              onChange={(event) => onEditChange("amount", event.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#070a13] px-3 py-3 text-sm text-white"
+            />
+          </label>
+          <label className="text-xs text-gray-400">
+            Note (optional)
+            <input
+              type="text"
+              value={editing.note}
+              onChange={(event) => onEditChange("note", event.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#070a13] px-3 py-3 text-sm text-white"
+            />
+          </label>
+          <div className="flex gap-2">
+            <button className="min-h-11 flex-1 rounded-xl bg-violet-500 px-4 text-sm font-semibold text-white">Save</button>
+            <button type="button" className="min-h-11 flex-1 rounded-xl bg-white/10 px-4 text-sm text-gray-200" onClick={onCancel}>
+              Cancel
+            </button>
+          </div>
         </form>
       )}
     </article>
@@ -226,17 +301,17 @@ function FragmentRows({
             {entry.name}
           </span>
         </td>
-        <td className="px-3 py-4">{formatTaka(entry.amount)}</td>
+        <td className="px-3 py-4 tabular-nums font-medium">{formatTaka(entry.amount)}</td>
         <td className="px-3 py-4 text-gray-300">{entry.categoryLabel}</td>
         <td className="px-3 py-4 text-gray-400">{entry.date}</td>
-        <td className="px-3 py-4 text-gray-400">{entry.time}</td>
+        <td className="px-3 py-4 tabular-nums text-gray-400">{entry.time}</td>
         <td className="max-w-56 whitespace-pre-wrap px-3 py-4 text-gray-400">
           {entry.note || "—"}
         </td>
         {isAdmin && (
           <td className="px-3 py-4">
             {canEdit ? (
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   className="text-violet-300 hover:text-violet-200"
@@ -246,7 +321,7 @@ function FragmentRows({
                 </button>
                 <button
                   type="button"
-                  className="text-red-300 hover:text-red-200"
+                  className="text-rose-300 hover:text-rose-200"
                   onClick={() => onDelete(entry)}
                 >
                   Delete
@@ -270,7 +345,7 @@ function FragmentRows({
                   type="text"
                   value={editing.name}
                   onChange={(event) => onEditChange("name", event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-[#0d1220] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-[#070a13] px-3 py-2 text-sm text-white"
                 />
               </label>
               <label className="text-xs text-gray-400">
@@ -283,7 +358,7 @@ function FragmentRows({
                   inputMode="decimal"
                   value={editing.amount}
                   onChange={(event) => onEditChange("amount", event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-[#0d1220] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-[#070a13] px-3 py-2 text-sm text-white"
                 />
               </label>
               <label className="text-xs text-gray-400">
@@ -292,16 +367,16 @@ function FragmentRows({
                   type="text"
                   value={editing.note}
                   onChange={(event) => onEditChange("note", event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-[#0d1220] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-[#070a13] px-3 py-2 text-sm text-white"
                 />
               </label>
               <div className="flex gap-3 sm:col-span-3">
-                <button className="rounded-lg bg-violet-500 px-4 py-2 text-sm font-medium">
+                <button className="rounded-xl bg-violet-500 px-4 py-2 text-sm font-medium">
                   Save changes
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg bg-white/10 px-4 py-2 text-sm"
+                  className="rounded-xl bg-white/10 px-4 py-2 text-sm"
                   onClick={onCancel}
                 >
                   Cancel
@@ -531,61 +606,92 @@ export default function MoneyPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#080b14] text-white">
-      <div className="mx-auto max-w-6xl space-y-8 p-4 sm:p-6 lg:p-8">
-        <header className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#111827] p-5 sm:flex-row sm:items-center sm:justify-between">
+    <main className="min-h-screen text-white">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 lg:px-8 lg:py-10">
+        <header className="portal-card flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <h1 className="text-3xl font-bold">Money Manager</h1>
-            <p className="mt-2 text-gray-400">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200">
+              House Finances
+            </span>
+            <h1 className="mt-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
+              Money Manager<span className="text-violet-400">.</span>
+            </h1>
+            <p className="mt-1.5 text-sm text-gray-400">
               House Rent, Bazar contributions, and Backup Fund.
             </p>
           </div>
-          <p className="text-xs text-gray-500 sm:text-right">
+          <p className="max-w-xs text-xs leading-5 text-gray-400 sm:text-right">
             Financial records sync through Supabase. Admin controls follow the selected profile only; this selector does not verify identity.
           </p>
         </header>
 
-        {!ready && <p className="rounded-xl border border-white/10 bg-[#111827] p-4 text-sm text-gray-400">Loading saved financial records…</p>}
-        {storageError && <p role="alert" className="rounded-xl border border-amber-300/20 bg-amber-400/10 p-4 text-sm text-amber-100">Could not sync with Supabase. Check the connection and run the provided database script. Unsent changes were kept in the form.</p>}
+        {/* Quick Jump Pills for Mobile & Desktop */}
+        <nav aria-label="Finance sections" className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3">
+          <a href="#house-rent-heading" className="portal-card-subtle rounded-2xl px-3 py-2.5 text-center text-xs font-semibold text-gray-200 transition hover:border-violet-400/40 hover:text-white active:scale-95 sm:px-4">
+            House Rent
+          </a>
+          <a href="#bazar-heading" className="portal-card-subtle rounded-2xl px-3 py-2.5 text-center text-xs font-semibold text-gray-200 transition hover:border-cyan-400/40 hover:text-white active:scale-95 sm:px-4">
+            Bazar
+          </a>
+          <a href="#backup-heading" className="portal-card-subtle rounded-2xl px-3 py-2.5 text-center text-xs font-semibold text-gray-200 transition hover:border-emerald-400/40 hover:text-white active:scale-95 sm:px-4">
+            Backup Fund
+          </a>
+        </nav>
 
+        {!ready && (
+          <p className="portal-card rounded-2xl p-4 text-sm text-gray-400">Loading saved financial records…</p>
+        )}
+        {storageError && (
+          <p role="alert" className="rounded-2xl border border-amber-300/25 bg-amber-400/10 p-4 text-sm text-amber-100">
+            Could not sync with Supabase. Check the connection and run the provided database script. Unsent changes were kept in the form.
+          </p>
+        )}
+
+        {/* HOUSE RENT */}
         <section
           aria-labelledby="house-rent-heading"
-          className="rounded-2xl border border-white/10 bg-[#111827] p-5 sm:p-6"
+          className="portal-card scroll-mt-28 rounded-3xl p-5 sm:p-6"
         >
-          <div className="flex flex-col justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 id="house-rent-heading" className="text-xl font-semibold">HOUSE RENT</h2>
+              <h2 id="house-rent-heading" className="text-xl font-bold tracking-tight">HOUSE RENT</h2>
               <p className="mt-1 text-sm text-gray-400">Monthly target: {formatTaka(houseRentTarget)}</p>
-              <div className="mt-3"><StatusBadge {...rentStatus} /></div>
             </div>
+            <StatusBadge {...rentStatus} />
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Metric label="Total collected" value={formatTaka(rentCollected)} />
             <Metric label="Paid to landlord" value={formatTaka(rentPaid)} />
             <Metric label="Remaining to reach target" value={formatTaka(rentUnpaid)} />
           </div>
 
-          <div className="mt-4 rounded-xl bg-white/5 p-4">
+          <div className="portal-card-subtle mt-4 rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="text-gray-300">Rent collection progress</span>
-              <span className="text-gray-400">{formatTaka(rentCollected)} / {formatTaka(houseRentTarget)}</span>
+              <span className="tabular-nums text-gray-300">
+                {formatTaka(rentCollected)} / {formatTaka(houseRentTarget)}
+              </span>
             </div>
             <div
-              className="mt-3 h-3 overflow-hidden rounded-full bg-white/10"
+              className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10"
               role="progressbar"
               aria-label="House rent collection progress"
               aria-valuemin={0}
               aria-valuemax={houseRentTarget}
               aria-valuenow={Math.min(rentCollected, houseRentTarget)}
             >
-              <div className="h-full rounded-full bg-violet-400 transition-[width] duration-500" style={{ width: `${rentSummary.progress}%` }} />
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-amber-400 to-violet-400 transition-[width] duration-500"
+                style={{ width: `${rentSummary.progress}%` }}
+              />
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 px-4 py-3">
-            <span className="text-sm text-gray-400">Landlord payment status</span>
-            <span className={`text-sm font-semibold ${rentPaid >= houseRentTarget ? "text-green-300" : "text-yellow-200"}`}>
-              {landlordPaymentStatus} - {formatTaka(rentPaid)} / {formatTaka(houseRentTarget)}
+
+          <div className="portal-card-subtle mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
+            <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Landlord payment status</span>
+            <span className={`text-sm font-semibold tabular-nums ${rentPaid >= houseRentTarget ? "text-emerald-300" : "text-amber-200"}`}>
+              {landlordPaymentStatus} · {formatTaka(rentPaid)} / {formatTaka(houseRentTarget)}
             </span>
           </div>
 
@@ -595,9 +701,12 @@ export default function MoneyPage() {
                 .filter((entry) => entry.name === member)
                 .reduce((sum, entry) => sum + entry.amount, 0);
               return (
-                <div key={member} className="flex items-center gap-3 rounded-xl border border-white/10 p-3">
+                <div key={member} className="portal-card-subtle flex items-center gap-3 rounded-2xl p-3.5">
                   <MemberAvatar name={member} />
-                  <div><p className="text-sm text-gray-400">{member}</p><p className="font-semibold">{formatTaka(total)}</p></div>
+                  <div>
+                    <p className="text-xs text-gray-400">{member}</p>
+                    <p className="font-semibold tabular-nums">{formatTaka(total)}</p>
+                  </div>
                 </div>
               );
             })}
@@ -608,113 +717,223 @@ export default function MoneyPage() {
               type="button"
               aria-expanded={showRentForm}
               aria-controls="rent-contribution-form"
-              className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400"
+              className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:from-violet-400 hover:to-indigo-400 active:scale-[0.98] sm:w-auto"
               onClick={() => setShowRentForm((show) => !show)}
             >
               {showRentForm ? "Close Contribution Form" : "Add Rent Contribution"}
             </button>
             {showRentForm && (
               <form id="rent-contribution-form" className="rent-contribution-form mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addRentContribution}>
-                <label className="text-sm text-gray-300">Contributor
-                  <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={rentName} onChange={(event) => setRentName(event.target.value)}>
-                    {rentMembers.map((member) => <option key={member} value={member}>{member}</option>)}
+                <label className="text-sm text-gray-300">
+                  Contributor
+                  <select
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white"
+                    value={rentName}
+                    onChange={(event) => setRentName(event.target.value)}
+                  >
+                    {rentMembers.map((member) => (
+                      <option key={member} value={member}>
+                        {member}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <AmountInput label="Amount (BDT)" value={rentAmount} onChange={setRentAmount} />
                 <TextInput label="Note (optional)" value={rentNote} onChange={setRentNote} />
-                <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add rent contribution</button>
+                <button className="rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">
+                  Add rent contribution
+                </button>
               </form>
             )}
           </div>
 
           {isAdmin && (
-            <div className="mt-6 rounded-xl border border-violet-400/20 bg-violet-500/5 p-4 sm:p-5">
+            <div className="mt-6 rounded-2xl border border-violet-400/25 bg-violet-500/[0.06] p-4 sm:p-5">
               <h3 className="font-semibold text-violet-200">Admin controls - Niloy</h3>
               <p className="mt-1 text-xs text-gray-400">Admin controls are shown for the Niloy profile. This local selector is not secure authorization.</p>
               <form className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={payLandlord}>
-                <AmountInput label="Landlord payment amount (BDT)" value={landlordPaymentAmount} onChange={setLandlordPaymentAmount} max={Math.max(houseRentTarget - rentPaid, 0)} />
+                <AmountInput
+                  label="Landlord payment amount (BDT)"
+                  value={landlordPaymentAmount}
+                  onChange={setLandlordPaymentAmount}
+                  max={Math.max(houseRentTarget - rentPaid, 0)}
+                />
                 <TextInput label="Note (optional)" value={landlordPaymentNote} onChange={setLandlordPaymentNote} />
-                <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Record landlord payment</button>
+                <button className="rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">
+                  Record landlord payment
+                </button>
               </form>
-              <button type="button" disabled={!ready} className="mt-3 rounded-xl border border-red-400/30 px-4 py-2 text-sm text-red-300 hover:bg-red-400/10 disabled:cursor-not-allowed disabled:opacity-50" onClick={resetRentRecords}>Reset Rent Records</button>
+              <button
+                type="button"
+                disabled={!ready}
+                className="mt-3 w-full rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-200 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                onClick={resetRentRecords}
+              >
+                Reset Rent Records
+              </button>
             </div>
           )}
 
           <div className="mt-7 border-t border-white/10 pt-5">
             <h3 className="font-semibold">House Rent History</h3>
-            <HistoryTable entries={historyFor("House Rent")} isAdmin={isAdmin} editing={editing} onEdit={beginEdit} onDelete={deleteEntry} onEditChange={onEditChange} onSave={saveEdit} onCancel={() => setEditing(null)} />
+            <HistoryTable
+              entries={historyFor("House Rent")}
+              isAdmin={isAdmin}
+              editing={editing}
+              onEdit={beginEdit}
+              onDelete={deleteEntry}
+              onEditChange={onEditChange}
+              onSave={saveEdit}
+              onCancel={() => setEditing(null)}
+            />
           </div>
         </section>
 
-        <section aria-labelledby="bazar-heading" className="rounded-2xl border border-white/10 bg-[#111827] p-5 sm:p-6">
+        {/* BAZAR */}
+        <section aria-labelledby="bazar-heading" className="portal-card scroll-mt-28 rounded-3xl p-5 sm:p-6">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
             <div>
-              <h2 id="bazar-heading" className="text-xl font-semibold">BAZAR</h2>
+              <h2 id="bazar-heading" className="text-xl font-bold tracking-tight">BAZAR</h2>
               <p className="mt-1 text-sm text-gray-400">Contributions from all seven members; no fixed target.</p>
             </div>
             <StatusBadge {...bazarStatus} />
           </div>
           <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBazarContribution}>
-            <label className="text-sm text-gray-300">Contributor
-              <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={bazarName} onChange={(event) => setBazarName(event.target.value)}>
-                {familyMembers.map((member) => <option key={member} value={member}>{member}</option>)}
+            <label className="text-sm text-gray-300">
+              Contributor
+              <select
+                className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white"
+                value={bazarName}
+                onChange={(event) => setBazarName(event.target.value)}
+              >
+                {familyMembers.map((member) => (
+                  <option key={member} value={member}>
+                    {member}
+                  </option>
+                ))}
                 <option value={customNameOption}>Custom Name</option>
               </select>
             </label>
-            {bazarName === customNameOption && <TextInput label="Custom name" value={customBazarName} onChange={setCustomBazarName} required />}
+            {bazarName === customNameOption && (
+              <TextInput label="Custom name" value={customBazarName} onChange={setCustomBazarName} required />
+            )}
             <AmountInput label="Amount (BDT)" value={bazarAmount} onChange={setBazarAmount} />
             <TextInput label="Note (optional)" value={bazarNote} onChange={setBazarNote} />
-            <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add bazar contribution</button>
+            <button className="rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:col-span-2 sm:justify-self-start">
+              Add bazar contribution
+            </button>
           </form>
-          <p className="mt-3 text-sm text-gray-300">This month&apos;s total: <span className="font-semibold text-white">{formatTaka(bazarThisMonthTotal)}</span></p>
+          <p className="portal-card-subtle mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-gray-300">
+            This month&apos;s total: <span className="font-bold tabular-nums text-white">{formatTaka(bazarThisMonthTotal)}</span>
+          </p>
           <div className="mt-7 border-t border-white/10 pt-5">
             <h3 className="font-semibold">Bazar History</h3>
-            <HistoryTable entries={historyFor("Bazar")} isAdmin={isAdmin} editing={editing} onEdit={beginEdit} onDelete={deleteEntry} onEditChange={onEditChange} onSave={saveEdit} onCancel={() => setEditing(null)} />
+            <HistoryTable
+              entries={historyFor("Bazar")}
+              isAdmin={isAdmin}
+              editing={editing}
+              onEdit={beginEdit}
+              onDelete={deleteEntry}
+              onEditChange={onEditChange}
+              onSave={saveEdit}
+              onCancel={() => setEditing(null)}
+            />
           </div>
         </section>
 
-        <section aria-labelledby="backup-heading" className="rounded-2xl border border-white/10 bg-[#111827] p-5 sm:p-6">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        {/* BACKUP FUND */}
+        <section aria-labelledby="backup-heading" className="portal-card scroll-mt-28 rounded-3xl p-5 sm:p-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <h2 id="backup-heading" className="text-xl font-semibold">BACKUP FUND</h2>
+              <h2 id="backup-heading" className="text-xl font-bold tracking-tight">BACKUP FUND</h2>
               <p className="mt-1 text-sm text-gray-400">Savings target: {formatTaka(backupFundTarget)}</p>
             </div>
-            <div className="rounded-xl bg-white/5 p-4 sm:min-w-56">
-              <p className="text-sm text-gray-400">Available balance</p>
-              <p className="mt-1 text-2xl font-semibold">{formatTaka(backupBalance)}</p>
-              <div className="mt-2"><StatusBadge {...backupStatus} /></div>
+            <div className="portal-card-subtle rounded-2xl p-4 sm:min-w-56">
+              <p className="text-xs uppercase tracking-wider text-gray-400">Available balance</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums">{formatTaka(backupBalance)}</p>
+              <div className="mt-2">
+                <StatusBadge {...backupStatus} />
+              </div>
             </div>
           </div>
-          <form className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBackupContribution}>
-            <label className="text-sm text-gray-300">Contributor
-              <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={backupName} onChange={(event) => setBackupName(event.target.value)}>
-                {familyMembers.map((member) => <option key={member} value={member}>{member}</option>)}
+          <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBackupContribution}>
+            <label className="text-sm text-gray-300">
+              Contributor
+              <select
+                className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white"
+                value={backupName}
+                onChange={(event) => setBackupName(event.target.value)}
+              >
+                {familyMembers.map((member) => (
+                  <option key={member} value={member}>
+                    {member}
+                  </option>
+                ))}
                 <option value={customNameOption}>Custom Name</option>
               </select>
             </label>
-            {backupName === customNameOption && <TextInput label="Custom name" value={customBackupName} onChange={setCustomBackupName} required />}
+            {backupName === customNameOption && (
+              <TextInput label="Custom name" value={customBackupName} onChange={setCustomBackupName} required />
+            )}
             <AmountInput label="Add amount (BDT)" value={backupAmount} onChange={setBackupAmount} />
             <TextInput label="Note (optional)" value={backupNote} onChange={setBackupNote} />
-            <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add to Backup Fund</button>
+            <button className="rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:col-span-2 sm:justify-self-start">
+              Add to Backup Fund
+            </button>
           </form>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Metric label="Total saved" value={formatTaka(backupBalance)} />
             <Metric label="Remaining target" value={formatTaka(backupSummary.remaining)} />
           </div>
-          <div className="mt-4 rounded-xl bg-white/5 p-4">
-            <div className="flex justify-between gap-2 text-sm"><span className="text-gray-300">Savings progress</span><span className="text-gray-400">{formatTaka(backupBalance)} / {formatTaka(backupFundTarget)}</span></div>
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Backup fund savings progress" aria-valuemin={0} aria-valuemax={backupFundTarget} aria-valuenow={Math.min(backupBalance, backupFundTarget)}><div className="h-full rounded-full bg-violet-400 transition-[width] duration-500" style={{ width: `${backupSummary.progress}%` }} /></div>
+          <div className="portal-card-subtle mt-4 rounded-2xl p-4">
+            <div className="flex justify-between gap-2 text-sm">
+              <span className="text-gray-300">Savings progress</span>
+              <span className="tabular-nums text-gray-300">
+                {formatTaka(backupBalance)} / {formatTaka(backupFundTarget)}
+              </span>
+            </div>
+            <div
+              className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10"
+              role="progressbar"
+              aria-label="Backup fund savings progress"
+              aria-valuemin={0}
+              aria-valuemax={backupFundTarget}
+              aria-valuenow={Math.min(backupBalance, backupFundTarget)}
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-violet-400 to-cyan-400 transition-[width] duration-500"
+                style={{ width: `${backupSummary.progress}%` }}
+              />
+            </div>
           </div>
           {isAdmin && (
-            <div className="mt-5 rounded-xl border border-violet-400/20 bg-violet-500/5 p-4">
+            <div className="mt-5 rounded-2xl border border-violet-400/25 bg-violet-500/[0.06] p-4 sm:p-5">
               <h3 className="font-semibold text-violet-200">Admin controls - Niloy</h3>
-              <p className="mt-1 text-sm text-gray-400">This records the available balance as used and starts a new savings cycle at zero. Previous deposits remain in History.</p>
-              <button type="button" disabled={!ready} className="mt-4 rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50" onClick={recordBackupUse}>Backup Used - {formatTaka(backupBalance)}</button>
+              <p className="mt-1 text-sm text-gray-400">
+                This records the available balance as used and starts a new savings cycle at zero. Previous deposits remain in History.
+              </p>
+              <button
+                type="button"
+                disabled={!ready}
+                className="mt-4 w-full rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                onClick={recordBackupUse}
+              >
+                Backup Used - {formatTaka(backupBalance)}
+              </button>
             </div>
           )}
           <div className="mt-7 border-t border-white/10 pt-5">
             <h3 className="font-semibold">Backup History</h3>
-            <HistoryTable entries={historyFor("Backup Fund")} isAdmin={isAdmin} editing={editing} onEdit={beginEdit} onDelete={deleteEntry} onEditChange={onEditChange} onSave={saveEdit} onCancel={() => setEditing(null)} />
+            <HistoryTable
+              entries={historyFor("Backup Fund")}
+              isAdmin={isAdmin}
+              editing={editing}
+              onEdit={beginEdit}
+              onDelete={deleteEntry}
+              onEditChange={onEditChange}
+              onSave={saveEdit}
+              onCancel={() => setEditing(null)}
+            />
           </div>
         </section>
       </div>
@@ -723,7 +942,12 @@ export default function MoneyPage() {
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl bg-white/5 p-4"><p className="text-sm text-gray-400">{label}</p><p className="mt-1 text-lg font-semibold">{value}</p></div>;
+  return (
+    <div className="portal-card-subtle rounded-2xl p-4">
+      <p className="text-xs uppercase tracking-wider text-gray-400">{label}</p>
+      <p className="mt-1 text-lg font-bold tabular-nums">{value}</p>
+    </div>
+  );
 }
 
 function AmountInput({
@@ -738,8 +962,20 @@ function AmountInput({
   max?: number;
 }) {
   return (
-    <label className="text-sm text-gray-300">{label}
-      <input required min="0.01" max={max} step="0.01" type="number" inputMode="decimal" placeholder="Enter amount" value={value} onChange={(event) => onChange(event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white outline-none placeholder:text-gray-500 focus:border-violet-400" />
+    <label className="text-sm text-gray-300">
+      {label}
+      <input
+        required
+        min="0.01"
+        max={max}
+        step="0.01"
+        type="number"
+        inputMode="decimal"
+        placeholder="Enter amount"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white outline-none placeholder:text-gray-500 focus:border-violet-400"
+      />
     </label>
   );
 }
@@ -756,8 +992,16 @@ function TextInput({
   required?: boolean;
 }) {
   return (
-    <label className="text-sm text-gray-300">{label}
-      <input required={required} type="text" placeholder={label.startsWith("Note") ? "Add a note" : "Enter name"} value={value} onChange={(event) => onChange(event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white outline-none placeholder:text-gray-500 focus:border-violet-400" />
+    <label className="text-sm text-gray-300">
+      {label}
+      <input
+        required={required}
+        type="text"
+        placeholder={label.startsWith("Note") ? "Add a note" : "Enter name"}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white outline-none placeholder:text-gray-500 focus:border-violet-400"
+      />
     </label>
   );
 }

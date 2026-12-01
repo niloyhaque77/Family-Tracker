@@ -9,6 +9,7 @@ import SiteFooter from "./components/SiteFooter";
 import { RentPaymentProvider } from "./components/RentPaymentProvider";
 import MobileKeyboardAssist from "./components/MobileKeyboardAssist";
 import SwipeNavigation from "./components/SwipeNavigation";
+import MobileBottomNav from "./components/MobileBottomNav";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,7 +23,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Family Portal",
-  description: "A welcoming space for our family.",
+  description: "A modern shared space for our family.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </div>
               </MemberSessionGate>
               <SiteFooter />
+              <MobileBottomNav />
             </RentPaymentProvider>
           </FinanceProvider>
         </AvatarProvider>

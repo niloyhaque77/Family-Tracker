@@ -2,16 +2,7 @@
 
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
-
-const sectionRoutes = [
-  "/dashboard",
-  "/money",
-  "/rent-calendar",
-  "/chat",
-  "/members",
-  "/info",
-  "/developer",
-] as const;
+import { sectionRoutes } from "./portal-nav";
 
 type SwipeStart = { x: number; y: number; time: number; target: Element };
 
@@ -39,8 +30,8 @@ export default function SwipeNavigation({ children }: { children: React.ReactNod
   const router = useRouter();
   const start = useRef<SwipeStart | null>(null);
   const [previousPathname, setPreviousPathname] = useState(pathname);
-  const previousIndex = sectionRoutes.indexOf(previousPathname as (typeof sectionRoutes)[number]);
-  const currentIndex = sectionRoutes.indexOf(pathname as (typeof sectionRoutes)[number]);
+  const previousIndex = sectionRoutes.indexOf(previousPathname);
+  const currentIndex = sectionRoutes.indexOf(pathname);
   const slideDirection = previousIndex < 0 || currentIndex < 0 || previousIndex === currentIndex
     ? 0
     : currentIndex > previousIndex ? 1 : -1;
@@ -70,7 +61,7 @@ export default function SwipeNavigation({ children }: { children: React.ReactNod
     const elapsed = Date.now() - initial.time;
     if (Math.abs(deltaX) < 76 || Math.abs(deltaX) < Math.abs(deltaY) * 1.45 || elapsed > 750) return;
 
-    const activeIndex = sectionRoutes.indexOf(pathname as (typeof sectionRoutes)[number]);
+    const activeIndex = sectionRoutes.indexOf(pathname);
     if (activeIndex < 0) return;
     const nextIndex = activeIndex + (deltaX < 0 ? 1 : -1);
     const nextRoute = sectionRoutes[nextIndex];
