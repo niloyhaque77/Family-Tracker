@@ -112,7 +112,7 @@ export default function RequestPage() {
             Feature Requests<span className="text-violet-400">.</span>
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-400">
-            Share an idea to make the Family Portal better. Submitted requests sync live for everyone.
+            Share an idea to make FamilyPort better. Submitted requests sync live for everyone.
           </p>
         </div>
         <div className="portal-card-subtle flex items-center gap-3 self-start rounded-2xl px-4 py-2.5 sm:self-auto">

@@ -9,6 +9,7 @@ import { useFinanceRecords } from "../components/FinanceProvider";
 import { calculateBackupFund, calculateHouseRent, houseRentTarget, backupFundTarget } from "../finance-data";
 import { useRentPayments } from "../components/RentPaymentProvider";
 import SharedMemories from "./SharedMemories";
+import FamilyTree from "./FamilyTree";
 
 const subscribeToClock = (onChange: () => void) => {
   const timer = window.setInterval(onChange, 60_000);
@@ -43,9 +44,11 @@ function CameraIcon({ className = "h-10 w-10" }: { className?: string }) {
 export default function DashboardClient({
   familyPhotoAvailable,
   memories,
+  familyTreePhotos,
 }: {
   familyPhotoAvailable: boolean;
   memories: { src: string; title: string }[];
+  familyTreePhotos: Record<string, string>;
 }) {
   const { records, ready } = useFinanceRecords();
   const { payments } = useRentPayments();
@@ -64,7 +67,7 @@ export default function DashboardClient({
       : "Unpaid";
 
   const activities = [
-    { title: "Family Portal", detail: "Your shared family space — synced across devices", time: "Live" },
+    { title: "FamilyPort", detail: "Your shared family space — synced across devices", time: "Live" },
     { title: "House rent target", detail: `Monthly target: ${formatTaka(houseRentTarget)}`, time: "Monthly" },
   ];
 
@@ -156,9 +159,10 @@ export default function DashboardClient({
           <ShortcutCard href="/rent-calendar" eyebrow="Landlord" title="Rent Calendar" detail="Monthly rent payment status." />
           <ShortcutCard href="/info" eyebrow="All-in-one" title="Portal Summary" detail="See all totals & activity." />
           <ShortcutCard href="/request" eyebrow="Ideas" title="Feature Request" detail="Suggest improvements." />
-          <ShortcutCard href="/chat" eyebrow="Messages" title="Family Chat" detail="Shared group space." />
+          <ShortcutCard href="/chat" eyebrow="Updates" title="Notice Board" detail="Shared family notices." />
           <ShortcutCard href="/members" eyebrow="Profiles" title="Members" detail="Customize member avatars." />
-          <ShortcutCard href="/developer" eyebrow="Creator" title="Developer" detail="Hasibul Haque Niloy · NSU." className="col-span-2 lg:col-span-2" />
+          <ShortcutCard href="#family-tree" eyebrow="Generations" title="Family Tree" detail="Explore our family hierarchy." />
+          <ShortcutCard href="/developer" eyebrow="Developer" title="Developer" detail="Hasibul Haque Niloy · NSU." className="col-span-2 lg:col-span-1" />
         </section>
 
         {/* Financial Summaries */}
@@ -211,6 +215,8 @@ export default function DashboardClient({
         </section>
 
         <SharedMemories photos={memories} />
+
+        <FamilyTree photos={familyTreePhotos} />
 
         <section className="grid gap-5 lg:grid-cols-2" aria-label="Family overview">
           <div className="portal-card rounded-3xl p-5 sm:p-6">

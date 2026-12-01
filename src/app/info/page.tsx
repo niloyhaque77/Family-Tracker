@@ -140,7 +140,7 @@ export default function InfoSummaryPage() {
               Portal Info &amp; Summary<span className="text-violet-400">.</span>
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-400">
-              Everything happening across our Family Portal in one place — rent targets, backup savings, monthly bazar, landlord calendar, members, and requests.
+              Everything happening across FamilyPort in one place — rent targets, backup savings, monthly bazar, landlord calendar, members, and requests.
             </p>
           </div>
           <div className="portal-card-subtle flex flex-col gap-1 rounded-2xl px-4 py-3 text-left sm:text-right">
@@ -386,7 +386,7 @@ export default function InfoSummaryPage() {
 
         <article className="portal-card rounded-3xl p-5 sm:p-6">
           <h2 className="text-lg font-semibold">All Portal Sections</h2>
-          <p className="mt-0.5 text-xs text-gray-400">Quick guide to every tab in our Family Portal</p>
+          <p className="mt-0.5 text-xs text-gray-400">Quick guide to every tab in FamilyPort</p>
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {portalNavItems.map((item) => (
               <Link

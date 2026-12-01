@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Family Portal",
+  title: "FamilyPort",
   description: "A modern shared space for our family.",
 };
 

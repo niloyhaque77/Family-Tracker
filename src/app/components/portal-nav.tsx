@@ -45,13 +45,14 @@ export const portalNavItems: PortalNavItem[] = [
     ),
   },
   {
-    name: "Family Chat",
-    shortName: "Chat",
+    name: "Notice Board",
+    shortName: "Notices",
     href: "/chat",
-    description: "Shared family group space",
+    description: "Shared family notice board",
     icon: (className = "h-4 w-4") => (
       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
-        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-3.8 3.1a.5.5 0 0 1-.82-.39V13A2.5 2.5 0 0 1 4 10.5v-5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        <rect x="4" y="3.5" width="12" height="13.5" rx="2" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M7.5 2.5h5M7 8h6M7 11.25h6M7 14.5h3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -85,7 +86,7 @@ export const portalNavItems: PortalNavItem[] = [
     name: "Info",
     shortName: "Info",
     href: "/info",
-    description: "All-in-one family portal summary",
+    description: "All-in-one FamilyPort summary",
     icon: (className = "h-4 w-4") => (
       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
         <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.5" />

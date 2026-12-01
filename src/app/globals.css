@@ -256,6 +256,26 @@ main :is(input, select, textarea):focus {
   }
 }
 
+/* Interactive Family Tree */
+.family-tree-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.35) transparent;
+}
+
+.family-tree-line-active {
+  stroke-dasharray: 7 5;
+  animation: family-tree-flow 1.4s linear infinite;
+}
+
+@keyframes family-tree-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Responsive Mobile Polish */
 @media (max-width: 1023px) {
   .section-slide-page--enter {

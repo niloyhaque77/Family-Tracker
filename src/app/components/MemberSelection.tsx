@@ -21,7 +21,7 @@ export default function MemberSelection() {
         <div className="text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-violet-200">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
-            Family Portal
+            FamilyPort
           </span>
           <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
             Who are you<span className="text-violet-400">?</span>

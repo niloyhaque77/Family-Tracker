@@ -186,7 +186,7 @@ export default function DeveloperPortfolio({
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              aria-label="Back to Family Portal"
+              aria-label="Back to FamilyPort"
               className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/[0.04] text-sm font-bold text-white transition hover:border-violet-400/50 hover:bg-violet-500/15"
             >
               N<span className="text-violet-400">.</span>
@@ -228,7 +228,7 @@ export default function DeveloperPortfolio({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
-              <span>Creator of Family Portal</span>
+              <span>Developer of FamilyPort</span>
             </div>
 
             <h1
@@ -408,8 +408,8 @@ export default function DeveloperPortfolio({
                 className="pointer-events-none absolute h-60 w-60 rounded-full border border-cyan-400/15"
                 style={{ transform: "scaleY(0.45) rotate(25deg)" }}
               />
-              <span className="relative font-serif text-6xl font-normal tracking-tight text-white sm:text-7xl">
-                FP<span className="text-violet-400">.</span>
+              <span className="relative text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Family<span className="text-violet-400">Port</span>
               </span>
               <p className="relative mt-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-400">
                 Family Shared Workspace
@@ -428,7 +428,7 @@ export default function DeveloperPortfolio({
                 Personal Project · 2026
               </span>
               <h2 id="project-heading" className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Family Portal
+                FamilyPort
               </h2>
               <p className="mt-3 text-sm leading-7 text-gray-300">
                 Designed and engineered from the ground up to help our family manage house rent, monthly bazar contributions, backup savings, landlord payment history, shared memories, and feature requests in one unified mobile-first app.
@@ -444,7 +444,7 @@ export default function DeveloperPortfolio({
                 href="/dashboard"
                 className="group mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500/25"
               >
-                <span>Explore Family Portal</span>
+                <span>Explore FamilyPort</span>
                 <ArrowIcon />
               </Link>
             </div>
