@@ -1,12 +1,15 @@
 export const familyMembers = [
-  "Muku",
-  "Mishapu",
-  "Isu",
-  "Borapu",
   "Niloy",
-  "Maiza",
-  "Ammu",
+  "Muku",
+  "Mishu",
+  "Mitul",
+  "Ishrat",
 ] as const;
+
+export const familyProfiles = familyMembers.map((name) => ({
+  name,
+  role: name === "Niloy" ? "Admin" : "Member",
+})) as ReadonlyArray<{ name: (typeof familyMembers)[number]; role: "Admin" | "Member" }>;
 
 export const avatarOptions = [
   { id: "baby-girl", label: "Baby girl", background: "#fce7f3", hair: "#6b3f35", shirt: "#e879a8" },

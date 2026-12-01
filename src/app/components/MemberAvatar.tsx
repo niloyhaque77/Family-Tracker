@@ -3,6 +3,14 @@
 import { avatarOptions } from "../member-data";
 import { useMemberAvatars } from "./AvatarProvider";
 
+const defaultPalettes: Record<string, { background: string; hair: string; shirt: string }> = {
+  Niloy: { background: "#dbeafe", hair: "#40362e", shirt: "#4f8edb" },
+  Muku: { background: "#ede9fe", hair: "#49342d", shirt: "#9b7bea" },
+  Mishu: { background: "#fce7f3", hair: "#6b3f35", shirt: "#e879a8" },
+  Mitul: { background: "#dcfce7", hair: "#44352d", shirt: "#55a77b" },
+  Ishrat: { background: "#ffedd5", hair: "#4b3832", shirt: "#d18750" },
+};
+
 export default function MemberAvatar({
   name,
   size = "md",
@@ -15,10 +23,11 @@ export default function MemberAvatar({
   const { avatars } = useMemberAvatars();
   const avatarId = avatarOverride ?? avatars[name] ?? "default";
   const option = avatarOptions.find((avatar) => avatar.id === avatarId);
+  const palette = defaultPalettes[name] ?? { background: "#312e4b", hair: "#312e3b", shirt: "#a78bfa" };
   const dimensions = size === "lg" ? "h-16 w-16" : "h-11 w-11";
-  const background = option?.background ?? "#312e4b";
-  const hair = option?.hair ?? "#312e3b";
-  const shirt = option?.shirt ?? "#a78bfa";
+  const background = option?.background ?? palette.background;
+  const hair = option?.hair ?? palette.hair;
+  const shirt = option?.shirt ?? palette.shirt;
   const isBaby = avatarId === "baby-girl";
   const isGirl = avatarId === "young-girl" || isBaby || avatarId === "aunty";
   const isElder = avatarId === "aunty" || avatarId === "uncle";
