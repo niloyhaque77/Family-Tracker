@@ -121,13 +121,13 @@ const familyTreeMembers: Record<MemberId, TreeMember> = {
   },
 };
 
-const childOrder: { id: MemberId; svgX: number; gridCol: string }[] = [
-  { id: "fouzia", svgX: 100, gridCol: "col-start-1" },
-  { id: "jasmine", svgX: 300, gridCol: "col-start-2" },
-  { id: "mishu", svgX: 700, gridCol: "col-start-4" },
-  { id: "sabbir", svgX: 900, gridCol: "col-start-5" },
-  { id: "ishrat", svgX: 1100, gridCol: "col-start-6" },
-  { id: "niloy", svgX: 1300, gridCol: "col-start-7" },
+const childOrder: { id: MemberId; svgX: number }[] = [
+  { id: "fouzia", svgX: 100 },
+  { id: "jasmine", svgX: 300 },
+  { id: "mishu", svgX: 700 },
+  { id: "sabbir", svgX: 900 },
+  { id: "ishrat", svgX: 1100 },
+  { id: "niloy", svgX: 1300 },
 ];
 
 const quickJumpOrder: MemberId[] = [
@@ -170,10 +170,10 @@ function getRailSpan(activeId: MemberId | null): { x1: number; x2: number } | nu
 
 function accentStyles(accent: TreeMember["accent"], isSelected: boolean, isConnected: boolean) {
   if (isSelected) {
-    return "border-violet-300/80 bg-gradient-to-br from-violet-500/25 via-indigo-500/15 to-cyan-500/15 shadow-[0_0_28px_rgba(167,139,250,0.28)] ring-2 ring-violet-400/35";
+    return "border-violet-300/80 bg-gradient-to-br from-violet-500/25 via-indigo-500/15 to-cyan-500/15 shadow-[0_0_24px_rgba(167,139,250,0.28)] ring-2 ring-violet-400/35";
   }
   if (isConnected) {
-    return "border-cyan-300/60 bg-gradient-to-br from-cyan-500/15 to-violet-500/12 shadow-[0_0_22px_rgba(103,232,249,0.18)]";
+    return "border-cyan-300/60 bg-gradient-to-br from-cyan-500/15 to-violet-500/12 shadow-[0_0_18px_rgba(103,232,249,0.18)]";
   }
 
   const base = {
@@ -206,7 +206,7 @@ function initialsOf(name: string) {
 export default function FamilyTree({ photos = {} }: { photos?: Record<string, string> }) {
   const [selectedId, setSelectedId] = useState<MemberId | null>(null);
   const [hoveredId, setHoveredId] = useState<MemberId | null>(null);
-  const cardRefs = useRef<Partial<Record<MemberId, HTMLButtonElement | null>>>({});
+  const mobileCardRefs = useRef<Partial<Record<MemberId, HTMLButtonElement | null>>>({});
 
   const activeId = hoveredId ?? selectedId;
   const connectedIds = activeId ? getImmediateConnections(activeId) : null;
@@ -229,9 +229,8 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
     setSelectedId((prev) => (prev === id && !scrollIntoView ? null : id));
     if (scrollIntoView) {
       window.setTimeout(() => {
-        cardRefs.current[id]?.scrollIntoView({
+        mobileCardRefs.current[id]?.scrollIntoView({
           behavior: "smooth",
-          inline: "center",
           block: "nearest",
         });
       }, 40);
@@ -242,10 +241,10 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
     <section
       id="family-tree"
       aria-labelledby="family-tree-heading"
-      className="portal-card scroll-mt-28 rounded-3xl p-5 sm:p-7"
+      className="portal-card scroll-mt-28 rounded-3xl p-4 sm:p-6 lg:p-7"
     >
       {/* Section Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5">
@@ -278,7 +277,7 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
         )}
       </div>
 
-      {/* Quick Member Pills (great for mobile jump & accessibility) */}
+      {/* Quick Member Pills */}
       <div className="mt-4 flex items-center gap-1.5 overflow-x-auto pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <span className="shrink-0 pr-1 text-[11px] font-medium text-gray-500">Quick focus:</span>
         {quickJumpOrder.map((id) => {
@@ -304,7 +303,7 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
       {/* Active Connection Summary Banner */}
       <div
         aria-live="polite"
-        className="portal-card-subtle mt-3 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-xs"
+        className="portal-card-subtle mt-3 flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-xs sm:px-4"
       >
         {activeMember ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -341,15 +340,185 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
           </div>
         ) : (
           <span className="text-gray-400">
-            Select any card below to trace parents, spouse, and children.
+            Tap any family member card to trace parents, spouse, and children.
           </span>
         )}
-        <span className="text-[11px] text-gray-500 xl:hidden">Swipe horizontally →</span>
       </div>
 
-      {/* Interactive Hierarchical Tree Canvas */}
-      <div className="family-tree-scroll mt-5 overflow-x-auto pb-3">
-        <div className="mx-auto min-w-[1060px] max-w-[1160px] px-2 pt-2">
+      {/* =================================================================== */}
+      {/* MOBILE & TABLET VIEW (< lg): Clean vertical hierarchical family tree */}
+      {/* =================================================================== */}
+      <div className="mt-5 lg:hidden">
+        {/* Level 1: Parents */}
+        <div className="flex flex-col items-center">
+          <span className="mb-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">
+            Parents
+          </span>
+          <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
+            <MemberNodeCard
+              member={familyTreeMembers.zahirul}
+              photoSrc={photos.zahirul}
+              activeId={activeId}
+              selectedId={selectedId}
+              connectedIds={connectedIds}
+              onSelect={(id) => focusMember(id)}
+              onHover={setHoveredId}
+              cardRef={(el) => {
+                mobileCardRefs.current.zahirul = el;
+              }}
+            />
+            <div className="flex items-center justify-center" aria-hidden="true">
+              <span
+                className={`grid h-6 w-6 place-items-center rounded-full border text-[10px] transition duration-300 ${
+                  parentsCoupleLit
+                    ? "scale-110 border-rose-300/70 bg-rose-500/25 text-rose-100 shadow-[0_0_14px_rgba(244,114,182,0.45)]"
+                    : "border-white/15 bg-[#0f1628] text-rose-300/80"
+                }`}
+              >
+                ♥
+              </span>
+            </div>
+            <MemberNodeCard
+              member={familyTreeMembers.hasina}
+              photoSrc={photos.hasina}
+              activeId={activeId}
+              selectedId={selectedId}
+              connectedIds={connectedIds}
+              onSelect={(id) => focusMember(id)}
+              onHover={setHoveredId}
+              cardRef={(el) => {
+                mobileCardRefs.current.hasina = el;
+              }}
+            />
+          </div>
+
+          {/* Vertical connector from parents down to children spine */}
+          <div className="flex flex-col items-center" aria-hidden="true">
+            <div
+              className={`h-5 w-0.5 transition-colors duration-300 ${
+                parentTrunkLit ? "bg-gradient-to-b from-violet-400 to-cyan-400" : "bg-white/20"
+              }`}
+            />
+            <span className="rounded-full border border-white/10 bg-[#0d1424] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-400">
+              6 Children · Birth Order
+            </span>
+            <div
+              className={`h-4 w-0.5 transition-colors duration-300 ${
+                parentTrunkLit ? "bg-cyan-400" : "bg-white/20"
+              }`}
+            />
+          </div>
+        </div>
+
+        {/* Level 2 + Level 3: Vertical Spine with All 6 Children & Jasmine's Family */}
+        <div className="relative pl-5">
+          <div className="space-y-3">
+            {childOrder.map(({ id }, index) => {
+              const child = familyTreeMembers[id];
+              const linkLit = isParentChildLinkActive(activeId, id);
+              const isLast = index === childOrder.length - 1;
+
+              return (
+                <div key={id} className="relative">
+                  {/* Vertical spine segment for this node (and gap below unless last) */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-3 top-0 w-0.5 transition-colors duration-300 ${
+                      isLast ? "h-7" : "-bottom-3"
+                    } ${parentTrunkLit ? "bg-violet-400/60" : "bg-white/15"}`}
+                  />
+                  {/* Horizontal branch tick */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-3 top-7 h-0.5 w-3 transition-colors duration-300 ${
+                      linkLit ? "bg-cyan-400" : "bg-white/20"
+                    }`}
+                  />
+
+                  <MobileMemberRowCard
+                    member={child}
+                    photoSrc={photos[id]}
+                    activeId={activeId}
+                    selectedId={selectedId}
+                    connectedIds={connectedIds}
+                    onSelect={(memberId) => focusMember(memberId)}
+                    cardRef={(el) => {
+                      mobileCardRefs.current[id] = el;
+                    }}
+                  />
+
+                  {/* Married Spouse & Daughter Branch right beneath Second Daughter (Jasmine Akter) */}
+                  {id === "jasmine" && (
+                    <div className="relative mt-2.5 pl-5">
+                      <div className="space-y-2.5">
+                        <div className="relative">
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-3 -bottom-2.5 top-0 w-0.5 transition-colors duration-300 ${
+                              jasmineCoupleLit ? "bg-rose-400/80" : "bg-white/15"
+                            }`}
+                          />
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-3 top-7 h-0.5 w-3 transition-colors duration-300 ${
+                              jasmineCoupleLit ? "bg-rose-400" : "bg-white/20"
+                            }`}
+                          />
+                          <MobileMemberRowCard
+                            member={familyTreeMembers.mehedi}
+                            photoSrc={photos.mehedi}
+                            badgeLabel="♥ Husband"
+                            activeId={activeId}
+                            selectedId={selectedId}
+                            connectedIds={connectedIds}
+                            onSelect={(memberId) => focusMember(memberId)}
+                            cardRef={(el) => {
+                              mobileCardRefs.current.mehedi = el;
+                            }}
+                          />
+                        </div>
+
+                        <div className="relative">
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-3 top-0 h-7 w-0.5 transition-colors duration-300 ${
+                              maizaLineLit ? "bg-emerald-400/85" : "bg-white/15"
+                            }`}
+                          />
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-3 top-7 h-0.5 w-3 transition-colors duration-300 ${
+                              maizaLineLit ? "bg-emerald-400" : "bg-white/20"
+                            }`}
+                          />
+                          <MobileMemberRowCard
+                            member={familyTreeMembers.maiza}
+                            photoSrc={photos.maiza}
+                            badgeLabel="Daughter"
+                            activeId={activeId}
+                            selectedId={selectedId}
+                            connectedIds={connectedIds}
+                            onSelect={(memberId) => focusMember(memberId)}
+                            cardRef={(el) => {
+                              mobileCardRefs.current.maiza = el;
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* =================================================================== */}
+      {/* DESKTOP / LAPTOP VIEW (lg+): Classic 7-column hierarchical tree      */}
+      {/* =================================================================== */}
+      <div className="family-tree-scroll mt-5 hidden overflow-x-auto pb-3 lg:block">
+        <div className="mx-auto min-w-[960px] max-w-[1160px] px-2 pt-2">
           {/* LEVEL 1: PARENTS */}
           <div className="flex flex-col items-center">
             <span className="mb-2.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">
@@ -365,9 +534,6 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.zahirul = el;
-                }}
                 widthClass="w-[170px]"
               />
 
@@ -403,18 +569,14 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.hasina = el;
-                }}
                 widthClass="w-[170px]"
               />
             </div>
           </div>
 
-          {/* SVG CONNECTORS: PARENTS -> 6 CHILDREN (1400 coordinate grid, 7 columns) */}
+          {/* SVG CONNECTORS: PARENTS -> 6 CHILDREN */}
           <div className="relative h-14 w-full" aria-hidden="true">
             <svg viewBox="0 0 1400 56" preserveAspectRatio="none" className="h-full w-full overflow-visible">
-              {/* Base subtle structure */}
               <line x1="700" y1="0" x2="700" y2="26" stroke="rgba(255,255,255,0.16)" strokeWidth="1.75" />
               <line x1="100" y1="26" x2="1300" y2="26" stroke="rgba(255,255,255,0.16)" strokeWidth="1.75" />
               {childOrder.map(({ id, svgX }) => (
@@ -429,7 +591,6 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 />
               ))}
 
-              {/* Animated highlighted lines */}
               {parentTrunkLit && (
                 <line
                   x1="700"
@@ -471,7 +632,6 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
 
           {/* LEVEL 2: SIX CHILDREN IN BIRTH ORDER + MARRIED SPOUSE FOR JASMINE */}
           <div className="grid grid-cols-7 items-stretch gap-2.5">
-            {/* Child 1: Fouzia Mitul */}
             <div className="col-start-1 flex flex-col">
               <MemberNodeCard
                 member={familyTreeMembers.fouzia}
@@ -481,15 +641,10 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.fouzia = el;
-                }}
               />
             </div>
 
-            {/* Child 2 + Husband: Jasmine Akter & Mehedi Hasan */}
             <div className="relative col-span-2 col-start-2 grid grid-cols-2 gap-2.5">
-              {/* Marriage bridge between Jasmine Akter & Mehedi Hasan */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
@@ -513,9 +668,6 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.jasmine = el;
-                }}
               />
 
               <MemberNodeCard
@@ -526,13 +678,9 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.mehedi = el;
-                }}
               />
             </div>
 
-            {/* Child 3: Farzana Haque Mishu */}
             <div className="col-start-4 flex flex-col">
               <MemberNodeCard
                 member={familyTreeMembers.mishu}
@@ -542,13 +690,9 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.mishu = el;
-                }}
               />
             </div>
 
-            {/* Child 4: Sabbir Hossain */}
             <div className="col-start-5 flex flex-col">
               <MemberNodeCard
                 member={familyTreeMembers.sabbir}
@@ -558,13 +702,9 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.sabbir = el;
-                }}
               />
             </div>
 
-            {/* Child 5: Ishrat Jahan */}
             <div className="col-start-6 flex flex-col">
               <MemberNodeCard
                 member={familyTreeMembers.ishrat}
@@ -574,13 +714,9 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.ishrat = el;
-                }}
               />
             </div>
 
-            {/* Child 6: Hasibul Haque Niloy */}
             <div className="col-start-7 flex flex-col">
               <MemberNodeCard
                 member={familyTreeMembers.niloy}
@@ -590,18 +726,14 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.niloy = el;
-                }}
               />
             </div>
           </div>
 
-          {/* LEVEL 3 CONNECTOR: JASMINE + MEHEDI -> MAIZA HASAN (centered under cols 2-3 = x:400/1400) */}
+          {/* LEVEL 3 CONNECTOR */}
           <div className="grid grid-cols-7 gap-2.5" aria-hidden="true">
             <div className="col-span-2 col-start-2 flex flex-col items-center">
               <svg viewBox="0 0 200 48" className="h-12 w-full overflow-visible">
-                {/* Base couple U-bracket down to child */}
                 <path
                   d="M 48 0 L 48 16 L 152 16 L 152 0 M 100 16 L 100 48"
                   fill="none"
@@ -621,7 +753,7 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
             </div>
           </div>
 
-          {/* LEVEL 3: NEXT GENERATION (MAIZA HASAN) */}
+          {/* LEVEL 3: MAIZA HASAN */}
           <div className="grid grid-cols-7 gap-2.5">
             <div className="col-span-2 col-start-2 flex justify-center">
               <MemberNodeCard
@@ -632,9 +764,6 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 connectedIds={connectedIds}
                 onSelect={(id) => focusMember(id)}
                 onHover={setHoveredId}
-                cardRef={(el) => {
-                  cardRefs.current.maiza = el;
-                }}
                 widthClass="w-[190px]"
               />
             </div>
@@ -642,6 +771,69 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
         </div>
       </div>
     </section>
+  );
+}
+
+function MobileMemberRowCard({
+  member,
+  photoSrc,
+  badgeLabel,
+  activeId,
+  selectedId,
+  connectedIds,
+  onSelect,
+  cardRef,
+}: {
+  member: TreeMember;
+  photoSrc?: string;
+  badgeLabel?: string;
+  activeId: MemberId | null;
+  selectedId: MemberId | null;
+  connectedIds: Set<MemberId> | null;
+  onSelect: (id: MemberId) => void;
+  cardRef?: (el: HTMLButtonElement | null) => void;
+}) {
+  const isSelected = selectedId === member.id || activeId === member.id;
+  const isConnected = Boolean(connectedIds && connectedIds.has(member.id) && !isSelected);
+  const isDimmed = Boolean(connectedIds && !connectedIds.has(member.id));
+  const pillText = badgeLabel ?? member.orderBadge;
+
+  return (
+    <button
+      ref={cardRef}
+      type="button"
+      onClick={() => onSelect(member.id)}
+      aria-pressed={selectedId === member.id}
+      className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition duration-300 active:scale-[0.98] focus:outline-none ${accentStyles(
+        member.accent,
+        isSelected,
+        isConnected,
+      )} ${isDimmed ? "opacity-45" : "opacity-100"}`}
+    >
+      <span
+        className={`relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full border text-xs font-bold tracking-wide ${avatarBadgeColors(
+          member.accent,
+        )}`}
+      >
+        {photoSrc ? (
+          <Image src={photoSrc} alt={member.name} fill sizes="48px" className="object-cover object-top" />
+        ) : (
+          initialsOf(member.name)
+        )}
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate text-sm font-semibold text-white">{member.name}</p>
+          {pillText && (
+            <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-gray-200">
+              {pillText}
+            </span>
+          )}
+        </div>
+        <p className="mt-0.5 truncate text-xs text-gray-400">{member.role}</p>
+      </div>
+    </button>
   );
 }
 
@@ -680,7 +872,7 @@ function MemberNodeCard({
       onFocus={() => onHover(member.id)}
       onBlur={() => onHover(null)}
       aria-pressed={selectedId === member.id}
-      className={`group relative flex h-full flex-col items-center justify-between rounded-2xl border p-3 text-center transition duration-300 hover:-translate-y-1 active:scale-[0.98] focus:outline-none ${widthClass} ${accentStyles(
+      className={`group relative flex h-full flex-col items-center justify-between rounded-2xl border p-2.5 text-center transition duration-300 hover:-translate-y-1 active:scale-[0.98] focus:outline-none sm:p-3 ${widthClass} ${accentStyles(
         member.accent,
         isSelected,
         isConnected,
@@ -693,7 +885,7 @@ function MemberNodeCard({
       )}
 
       <span
-        className={`relative grid h-14 w-14 place-items-center overflow-hidden rounded-full border text-xs font-bold tracking-wide transition duration-300 group-hover:scale-105 ${avatarBadgeColors(
+        className={`relative grid h-12 w-12 place-items-center overflow-hidden rounded-full border text-xs font-bold tracking-wide transition duration-300 group-hover:scale-105 sm:h-14 sm:w-14 ${avatarBadgeColors(
           member.accent,
         )}`}
       >
@@ -710,7 +902,7 @@ function MemberNodeCard({
         )}
       </span>
 
-      <div className="mt-2.5 w-full">
+      <div className="mt-2 w-full">
         <p className="text-xs font-semibold leading-snug text-white sm:text-[13px]">{member.name}</p>
         <p className="mt-1 text-[10px] leading-tight text-gray-400">{member.role}</p>
       </div>
