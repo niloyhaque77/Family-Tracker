@@ -3,8 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useSyncExternalStore } from "react";
-import MemberAvatar from "../components/MemberAvatar";
-import { familyProfiles } from "../member-data";
 import { useFinanceRecords } from "../components/FinanceProvider";
 import { calculateBackupFund, calculateHouseRent, houseRentTarget, backupFundTarget } from "../finance-data";
 import { useRentPayments } from "../components/RentPaymentProvider";
@@ -65,11 +63,6 @@ export default function DashboardClient({
     )?.status === "paid"
       ? "Paid"
       : "Unpaid";
-
-  const activities = [
-    { title: "FamilyPort", detail: "Your shared family space — synced across devices", time: "Live" },
-    { title: "House rent target", detail: `Monthly target: ${formatTaka(houseRentTarget)}`, time: "Monthly" },
-  ];
 
   return (
     <main className="min-h-screen text-white">
@@ -217,47 +210,6 @@ export default function DashboardClient({
         <SharedMemories photos={memories} />
 
         <FamilyTree photos={familyTreePhotos} />
-
-        <section className="grid gap-5 lg:grid-cols-2" aria-label="Family overview">
-          <div className="portal-card rounded-3xl p-5 sm:p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Family members</h2>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-gray-300">
-                {familyProfiles.length} MEMBERS
-              </span>
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3">
-              {familyProfiles.map(({ name, role }) => (
-                <div key={name} className="portal-card-subtle flex items-center gap-2.5 rounded-2xl p-3">
-                  <MemberAvatar name={name} />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{name}</p>
-                    <p className={`mt-0.5 text-[11px] ${role === "Admin" ? "text-amber-300" : "text-gray-400"}`}>
-                      {role}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="portal-card rounded-3xl p-5 sm:p-6">
-            <h2 className="text-lg font-semibold">Recent activity</h2>
-            <p className="mt-1 text-xs text-gray-400">Your family workspace overview</p>
-            <div className="mt-5 space-y-4">
-              {activities.map((activity) => (
-                <div key={activity.title} className="portal-card-subtle flex gap-3.5 rounded-2xl p-4">
-                  <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,0.6)]" />
-                  <div>
-                    <p className="text-sm font-medium text-white">{activity.title}</p>
-                    <p className="mt-1 text-xs text-gray-400">{activity.detail}</p>
-                    <p className="mt-2 text-[11px] font-medium text-violet-300">{activity.time}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
       </section>
     </main>
   );
