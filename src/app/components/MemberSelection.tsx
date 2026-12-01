@@ -4,7 +4,7 @@ import MemberAvatar from "./MemberAvatar";
 import { useMemberAvatars } from "./AvatarProvider";
 import { familyProfiles } from "../member-data";
 
-export default function MemberSelection({ onOpenIntroduction }: { onOpenIntroduction: () => void }) {
+export default function MemberSelection() {
   const { currentMember, setCurrentMember } = useMemberAvatars();
 
   function chooseMember(name: string) {
@@ -47,11 +47,6 @@ export default function MemberSelection({ onOpenIntroduction }: { onOpenIntroduc
         <p className="mt-8 text-center text-xs text-gray-500">
           {currentMember ? `Current profile on this device: ${currentMember}.` : "Your selected profile is remembered on this device."} This is a convenience selector, not identity verification.
         </p>
-        <div className="mt-4 text-center">
-          <button type="button" onClick={onOpenIntroduction} className="rounded-lg px-3 py-2 text-sm text-cyan-200/80 transition hover:bg-white/5 hover:text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-200">
-            Read the introduction again
-          </button>
-        </div>
       </section>
     </main>
   );

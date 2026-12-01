@@ -2,19 +2,18 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
+import { useSyncExternalStore } from "react";
 import MemberAvatar from "../components/MemberAvatar";
 import { familyMembers } from "../member-data";
 import { useFinanceRecords } from "../components/FinanceProvider";
 import { calculateBackupFund, calculateHouseRent, houseRentTarget, backupFundTarget } from "../finance-data";
 import { useRentPayments } from "../components/RentPaymentProvider";
+import SharedMemories from "./SharedMemories";
 
 const activities = [
   { title: "Family Portal", detail: "Your shared family space", time: "Welcome" },
   { title: "House rent target", detail: `Monthly target: ${formatTaka(houseRentTarget)}`, time: "Monthly" },
 ];
-
-type MemoryPhoto = { id: string; title: string; date: string; caption: string; src: string };
 
 const subscribeToClock = (onChange: () => void) => {
   const timer = window.setInterval(onChange, 60_000);
@@ -37,7 +36,7 @@ function CameraIcon({ className = "h-10 w-10" }: { className?: string }) {
   );
 }
 
-export default function DashboardClient({ familyPhotoAvailable }: { familyPhotoAvailable: boolean }) {
+export default function DashboardClient({ familyPhotoAvailable, memories }: { familyPhotoAvailable: boolean; memories: { src: string; title: string }[] }) {
   const { records, ready } = useFinanceRecords();
   const { payments } = useRentPayments();
   const monthKey = useSyncExternalStore(subscribeToClock, currentDhakaMonthKey, () => "");
@@ -46,41 +45,6 @@ export default function DashboardClient({ familyPhotoAvailable }: { familyPhotoA
   const bazarThisMonth = records.filter((record) => record.kind === "bazar-contribution" && !record.voided && record.monthKey === monthKey).reduce((total, record) => total + record.amount, 0);
   const [currentMonthYear, currentMonthNumber] = monthKey.split("-").map(Number);
   const landlordStatus = payments.find((payment) => payment.payment_year === currentMonthYear && payment.payment_month === currentMonthNumber)?.status === "paid" ? "Paid" : "Unpaid";
-  const [photos, setPhotos] = useState<MemoryPhoto[]>([]);
-  const photoUrls = useRef(new Set<string>());
-
-  useEffect(() => {
-    const urls = photoUrls.current;
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-      urls.clear();
-    };
-  }, []);
-
-  function addPhotos(event: ChangeEvent<HTMLInputElement>) {
-    const selectedFiles = Array.from(event.target.files ?? []).filter((file) =>
-      file.type.startsWith("image/"),
-    );
-    const newPhotos = selectedFiles.map((file) => {
-      const src = URL.createObjectURL(file);
-      photoUrls.current.add(src);
-      return {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        title: file.name.replace(/\.[^.]+$/, ""),
-        date: new Date().toISOString().slice(0, 10),
-        caption: "",
-        src,
-      };
-    });
-    if (newPhotos.length > 0) setPhotos((current) => [...current, ...newPhotos]);
-    event.target.value = "";
-  }
-
-  function removePhoto(photo: MemoryPhoto) {
-    URL.revokeObjectURL(photo.src);
-    photoUrls.current.delete(photo.src);
-    setPhotos((current) => current.filter((item) => item.id !== photo.id));
-  }
 
   return (
     <main className="min-h-screen bg-[#080b14] text-white">
@@ -97,6 +61,11 @@ export default function DashboardClient({ familyPhotoAvailable }: { familyPhotoA
             <span><span className="text-gray-400">Our Location:</span> Uttara Sector 12</span>
           </div>
         </header>
+
+        <p className="mishapu-message inline-flex max-w-full items-center gap-2 rounded-full border border-rose-200/15 bg-rose-200/[0.04] px-4 py-2 text-sm text-rose-100/85">
+          <svg className="mishapu-heart h-4 w-4 shrink-0 text-rose-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8.2-5.1-9.7-10.1C1.1 6.9 3.6 3.5 7.2 3.5c2.1 0 3.8 1.2 4.8 2.8 1-1.6 2.7-2.8 4.8-2.8 3.6 0 6.1 3.4 4.9 7.4C20.2 15.9 12 21 12 21Z" /></svg>
+          <span>This App Is Specially Made for Mishapu</span>
+        </p>
 
         <section
           aria-label="Family photograph"
@@ -143,82 +112,7 @@ export default function DashboardClient({ familyPhotoAvailable }: { familyPhotoA
           <article className="rounded-2xl border border-white/10 bg-[#111827] p-5 sm:p-6"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-300">BAZAR</p><p className="mt-2 text-sm text-gray-400">This month’s contributions</p><p className="mt-2 text-2xl font-semibold">{formatTaka(bazarThisMonth)}</p><p className="mt-1 text-xs text-gray-500">{monthKey || "Loading month"}</p></article>
         </section>
 
-        <section aria-labelledby="memories-heading" className="rounded-3xl border border-white/10 bg-[#111827] p-5 sm:p-7">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">Little moments, kept close</p>
-              <h2 id="memories-heading" className="mt-2 text-2xl font-semibold">Our Memories</h2>
-              <p className="mt-2 text-sm text-gray-400">Add a photo, title, date, and optional caption. Photo previews last for this browser session.</p>
-            </div>
-            <label
-              htmlFor="memory-photo-upload"
-              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-violet-300/20 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-200 transition hover:bg-violet-500/25"
-            >
-              Add Photo
-              <input
-                id="memory-photo-upload"
-                type="file"
-                accept="image/*"
-                multiple
-                className="sr-only"
-                onChange={addPhotos}
-              />
-            </label>
-          </div>
-
-          {photos.length === 0 ? (
-            <div className="mt-6">
-              <label
-                htmlFor="memory-photo-upload"
-                className="flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-cyan-200/20 bg-gradient-to-br from-cyan-400/[0.04] to-violet-400/[0.03] px-5 py-7 text-center transition hover:border-cyan-200/35 hover:bg-white/[0.04]"
-              >
-                <CameraIcon className="h-9 w-9 text-cyan-100/60" />
-                <span className="mt-3 font-medium text-gray-200">No memories added yet</span>
-                <span className="mt-1 text-sm text-gray-400">Choose family photos to start your gallery.</span>
-              </label>
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {[1, 2, 3].map((slot) => (
-                  <div key={slot} className="overflow-hidden rounded-2xl border border-white/8 bg-[#0d1220] p-3">
-                    <div className="flex aspect-[4/3] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.015] text-gray-500">
-                      <CameraIcon className="h-7 w-7" />
-                      <span className="mt-2 text-[10px] font-semibold uppercase tracking-[0.18em]">Photo slot {String(slot).padStart(2, "0")}</span>
-                    </div>
-                    <p className="mt-3 text-sm text-gray-300">Memory title</p>
-                    <p className="mt-1 text-xs text-gray-500">Date · Optional caption</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {photos.map((photo) => (
-                <article key={photo.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1220] p-3">
-                  <div
-                    role="img"
-                    aria-label={photo.title || "Family memory"}
-                    className="aspect-[4/3] rounded-xl bg-cover bg-center"
-                    style={{ backgroundImage: `url("${photo.src}")` }}
-                  />
-                  <div className="mt-3 space-y-2">
-                    <label className="block text-xs text-gray-400">Title
-                      <input value={photo.title} onChange={(event) => setPhotos((current) => current.map((item) => item.id === photo.id ? { ...item, title: event.target.value } : item))} className="mt-1 w-full rounded-lg border border-white/10 bg-[#080b14] px-3 py-2 text-sm text-white outline-none focus:border-cyan-200/40" />
-                    </label>
-                    <label className="block text-xs text-gray-400">Date
-                      <input type="date" value={photo.date} onChange={(event) => setPhotos((current) => current.map((item) => item.id === photo.id ? { ...item, date: event.target.value } : item))} className="mt-1 w-full rounded-lg border border-white/10 bg-[#080b14] px-3 py-2 text-sm text-white outline-none focus:border-cyan-200/40" />
-                    </label>
-                    <label className="block text-xs text-gray-400">Caption (optional)
-                      <textarea rows={2} value={photo.caption} onChange={(event) => setPhotos((current) => current.map((item) => item.id === photo.id ? { ...item, caption: event.target.value } : item))} className="mt-1 w-full resize-y rounded-lg border border-white/10 bg-[#080b14] px-3 py-2 text-sm text-white outline-none focus:border-cyan-200/40" />
-                    </label>
-                    <div className="flex items-center justify-between gap-3 pt-1">
-                      <p className="truncate text-xs text-gray-500">{photo.date}</p>
-                      <button type="button" onClick={() => removePhoto(photo)} className="shrink-0 rounded-lg px-3 py-2 text-sm text-red-300 transition hover:bg-red-400/10">Remove</button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
+        <SharedMemories photos={memories} />
 
         <section className="grid gap-6 lg:grid-cols-2" aria-label="Family overview">
           <div className="rounded-2xl border border-white/10 bg-[#111827] p-5 sm:p-6">

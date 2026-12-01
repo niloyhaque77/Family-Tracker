@@ -7,6 +7,8 @@ import SiteHeader from "./components/SiteHeader";
 import MemberSessionGate from "./components/MemberSessionGate";
 import SiteFooter from "./components/SiteFooter";
 import { RentPaymentProvider } from "./components/RentPaymentProvider";
+import MobileKeyboardAssist from "./components/MobileKeyboardAssist";
+import SwipeNavigation from "./components/SwipeNavigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,9 +35,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AvatarProvider>
           <FinanceProvider>
             <RentPaymentProvider>
+              <MobileKeyboardAssist />
               <SiteHeader />
               <MemberSessionGate>
-                <div className="min-w-0 flex-1">{children}</div>
+                <div className="min-w-0 flex-1">
+                  <SwipeNavigation>{children}</SwipeNavigation>
+                </div>
               </MemberSessionGate>
               <SiteFooter />
             </RentPaymentProvider>

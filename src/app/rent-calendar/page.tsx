@@ -98,7 +98,7 @@ export default function RentCalendarPage() {
       {!ready && <p className="rounded-xl border border-white/10 bg-[#111827] p-4 text-sm text-gray-400">Loading saved payments…</p>}
 
       <section className="rounded-3xl border border-white/10 bg-[#111827] p-4 sm:p-6">
-        <div className="mb-5 flex items-center justify-between gap-4">
+        <div className="mb-5 flex items-center justify-between gap-2 sm:gap-4">
           <button type="button" onClick={() => setViewYear(displayedYear - 1)} className="rounded-xl border border-white/10 px-3 py-2 text-sm text-gray-200 transition hover:bg-white/5">← Previous year</button>
           <h2 className="text-2xl font-semibold tabular-nums">{displayedYear || "—"}</h2>
           <button type="button" onClick={() => setViewYear(displayedYear + 1)} className="rounded-xl border border-white/10 px-3 py-2 text-sm text-gray-200 transition hover:bg-white/5">Next year →</button>
@@ -109,9 +109,9 @@ export default function RentCalendarPage() {
             const paid = payment?.status === "paid";
             const selected = selectedMonth === index;
             return (
-              <button key={month} type="button" onClick={() => openMonth(index)} aria-pressed={selected} className={`min-h-28 rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 ${selected ? "border-violet-300/60 ring-2 ring-violet-300/20" : "border-white/10"} ${paid ? "bg-emerald-500/10 hover:bg-emerald-500/15" : "bg-white/[0.035] hover:bg-white/[0.07]"}`}>
+              <button key={month} type="button" onClick={() => openMonth(index)} aria-pressed={selected} className={`min-h-24 rounded-2xl border p-3 text-left text-sm transition hover:-translate-y-0.5 sm:min-h-28 sm:p-4 ${selected ? "border-violet-300/60 ring-2 ring-violet-300/20" : "border-white/10"} ${paid ? "bg-emerald-500/10 hover:bg-emerald-500/15" : "bg-white/[0.035] hover:bg-white/[0.07]"}`}>
                 <span className="block font-semibold">{month}</span>
-                <span className={`mt-3 inline-flex items-center gap-2 text-sm ${paid ? "text-emerald-300" : "text-gray-400"}`}><span className={`h-2 w-2 rounded-full ${paid ? "bg-emerald-400" : "bg-slate-500"}`} />{paid ? "Paid" : "Unpaid"}</span>
+                <span className={`mt-2 inline-flex items-center gap-2 text-sm ${paid ? "text-emerald-300" : "text-gray-400"}`}><span className={`h-2 w-2 rounded-full ${paid ? "bg-emerald-400" : "bg-slate-500"}`} />{paid ? "Paid" : "Unpaid"}</span>
                 {paid && <span className="mt-2 block text-xs text-gray-400">{taka(Number(payment.amount))}</span>}
               </button>
             );

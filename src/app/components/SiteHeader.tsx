@@ -21,7 +21,7 @@ export default function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0d1220]/95 text-white shadow-lg shadow-black/10 backdrop-blur">
+    <header className="site-header sticky top-0 z-40 border-b border-white/10 bg-[#0d1220]/95 text-white shadow-lg shadow-black/10 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           <Link href="/welcome" className="shrink-0 text-lg font-bold tracking-tight sm:text-xl">

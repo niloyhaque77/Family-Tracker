@@ -111,7 +111,8 @@ function HistoryTable({
   }
 
   return (
-    <div className="mt-5 overflow-x-auto">
+    <div className="mt-5">
+      <div className="hidden overflow-x-auto lg:block">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead className="text-xs uppercase tracking-wide text-gray-500">
           <tr className="border-b border-white/10">
@@ -140,7 +141,57 @@ function HistoryTable({
           ))}
         </tbody>
       </table>
+      </div>
+      <div className="grid gap-3 lg:hidden">
+        {entries.map((entry) => (
+          <MobileHistoryCard key={entry.id} entry={entry} isAdmin={isAdmin} editing={editing} onEdit={onEdit} onDelete={onDelete} onEditChange={onEditChange} onSave={onSave} onCancel={onCancel} />
+        ))}
+      </div>
     </div>
+  );
+}
+
+function MobileHistoryCard({ entry, isAdmin, editing, onEdit, onDelete, onEditChange, onSave, onCancel }: {
+  entry: HistoryEntry;
+  isAdmin: boolean;
+  editing: EditValues | null;
+  onEdit: (entry: FinanceRecord) => void;
+  onDelete: (entry: FinanceRecord) => void;
+  onEditChange: (field: "name" | "amount" | "note", value: string) => void;
+  onSave: (event: FormEvent<HTMLFormElement>, entry: FinanceRecord) => void;
+  onCancel: () => void;
+}) {
+  const isEditing = editing?.id === entry.id;
+
+  return (
+    <article className="transaction-card min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <MemberAvatar name={entry.name} />
+          <span className="min-w-0 break-words font-medium">{entry.name}</span>
+        </div>
+        <span className="shrink-0 text-right font-semibold tabular-nums">{formatTaka(entry.amount)}</span>
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+        <div><dt className="text-gray-500">Category</dt><dd className="mt-0.5 break-words text-gray-300">{entry.categoryLabel}</dd></div>
+        <div><dt className="text-gray-500">Date and time</dt><dd className="mt-0.5 text-gray-300">{entry.date}<span className="block tabular-nums">{entry.time}</span></dd></div>
+      </dl>
+      {entry.note && <p className="mt-3 break-words border-t border-white/10 pt-3 text-sm text-gray-400"><span className="text-xs text-gray-500">Note · </span>{entry.note}</p>}
+      {isAdmin && !isEditing && entry.kind !== "admin-audit" && (
+        <div className="mt-3 flex gap-2 border-t border-white/10 pt-3">
+          <button type="button" className="min-h-11 flex-1 rounded-full border border-violet-300/20 px-4 text-sm text-violet-200" onClick={() => onEdit(entry)}>Edit</button>
+          <button type="button" className="min-h-11 flex-1 rounded-full border border-red-300/20 px-4 text-sm text-red-200" onClick={() => onDelete(entry)}>Delete</button>
+        </div>
+      )}
+      {isEditing && editing && (
+        <form className="mt-4 grid min-w-0 gap-3 border-t border-white/10 pt-4" onSubmit={(event) => onSave(event, entry)}>
+          <label className="text-xs text-gray-400">Name<input required type="text" value={editing.name} onChange={(event) => onEditChange("name", event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-sm text-white" /></label>
+          <label className="text-xs text-gray-400">Amount (BDT)<input required min="0.01" step="0.01" type="number" inputMode="decimal" value={editing.amount} onChange={(event) => onEditChange("amount", event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-sm text-white" /></label>
+          <label className="text-xs text-gray-400">Note (optional)<input type="text" value={editing.note} onChange={(event) => onEditChange("note", event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-sm text-white" /></label>
+          <div className="flex gap-2"><button className="min-h-11 flex-1 rounded-full bg-violet-500 px-4 text-sm font-medium">Save</button><button type="button" className="min-h-11 flex-1 rounded-full bg-white/10 px-4 text-sm" onClick={onCancel}>Cancel</button></div>
+        </form>
+      )}
+    </article>
   );
 }
 
@@ -271,6 +322,7 @@ export default function MoneyPage() {
   const [rentName, setRentName] = useState<string>(rentMembers[0]);
   const [rentAmount, setRentAmount] = useState("");
   const [rentNote, setRentNote] = useState("");
+  const [showRentForm, setShowRentForm] = useState(false);
   const [landlordPaymentAmount, setLandlordPaymentAmount] = useState("");
   const [landlordPaymentNote, setLandlordPaymentNote] = useState("");
   const [bazarName, setBazarName] = useState<string>(familyMembers[0]);
@@ -343,6 +395,7 @@ export default function MoneyPage() {
     if (await appendRecord(entry)) {
       setRentAmount("");
       setRentNote("");
+      setShowRentForm(false);
     }
   }
 
@@ -499,17 +552,18 @@ export default function MoneyPage() {
           aria-labelledby="house-rent-heading"
           className="rounded-2xl border border-white/10 bg-[#111827] p-5 sm:p-6"
         >
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+          <div className="flex flex-col justify-between gap-3">
             <div>
               <h2 id="house-rent-heading" className="text-xl font-semibold">HOUSE RENT</h2>
               <p className="mt-1 text-sm text-gray-400">Monthly target: {formatTaka(houseRentTarget)}</p>
               <div className="mt-3"><StatusBadge {...rentStatus} /></div>
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:min-w-[620px]">
-              <Metric label="Total collected" value={formatTaka(rentCollected)} />
-              <Metric label="Paid to landlord" value={formatTaka(rentPaid)} />
-              <Metric label="Remaining to reach target" value={formatTaka(rentUnpaid)} />
-            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Metric label="Total collected" value={formatTaka(rentCollected)} />
+            <Metric label="Paid to landlord" value={formatTaka(rentPaid)} />
+            <Metric label="Remaining to reach target" value={formatTaka(rentUnpaid)} />
           </div>
 
           <div className="mt-4 rounded-xl bg-white/5 p-4">
@@ -549,16 +603,29 @@ export default function MoneyPage() {
             })}
           </div>
 
-          <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addRentContribution}>
-            <label className="text-sm text-gray-300">Contributor
-              <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={rentName} onChange={(event) => setRentName(event.target.value)}>
-                {rentMembers.map((member) => <option key={member} value={member}>{member}</option>)}
-              </select>
-            </label>
-            <AmountInput label="Amount (BDT)" value={rentAmount} onChange={setRentAmount} />
-            <TextInput label="Note (optional)" value={rentNote} onChange={setRentNote} />
-            <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add rent contribution</button>
-          </form>
+          <div className="mt-5">
+            <button
+              type="button"
+              aria-expanded={showRentForm}
+              aria-controls="rent-contribution-form"
+              className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400"
+              onClick={() => setShowRentForm((show) => !show)}
+            >
+              {showRentForm ? "Close Contribution Form" : "Add Rent Contribution"}
+            </button>
+            {showRentForm && (
+              <form id="rent-contribution-form" className="rent-contribution-form mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addRentContribution}>
+                <label className="text-sm text-gray-300">Contributor
+                  <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={rentName} onChange={(event) => setRentName(event.target.value)}>
+                    {rentMembers.map((member) => <option key={member} value={member}>{member}</option>)}
+                  </select>
+                </label>
+                <AmountInput label="Amount (BDT)" value={rentAmount} onChange={setRentAmount} />
+                <TextInput label="Note (optional)" value={rentNote} onChange={setRentNote} />
+                <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add rent contribution</button>
+              </form>
+            )}
+          </div>
 
           {isAdmin && (
             <div className="mt-6 rounded-xl border border-violet-400/20 bg-violet-500/5 p-4 sm:p-5">
@@ -584,7 +651,6 @@ export default function MoneyPage() {
             <div>
               <h2 id="bazar-heading" className="text-xl font-semibold">BAZAR</h2>
               <p className="mt-1 text-sm text-gray-400">Contributions from all seven members; no fixed target.</p>
-              <p className="mt-2 text-sm text-gray-300">This month&apos;s total: <span className="font-semibold text-white">{formatTaka(bazarThisMonthTotal)}</span></p>
             </div>
             <StatusBadge {...bazarStatus} />
           </div>
@@ -600,6 +666,7 @@ export default function MoneyPage() {
             <TextInput label="Note (optional)" value={bazarNote} onChange={setBazarNote} />
             <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add bazar contribution</button>
           </form>
+          <p className="mt-3 text-sm text-gray-300">This month&apos;s total: <span className="font-semibold text-white">{formatTaka(bazarThisMonthTotal)}</span></p>
           <div className="mt-7 border-t border-white/10 pt-5">
             <h3 className="font-semibold">Bazar History</h3>
             <HistoryTable entries={historyFor("Bazar")} isAdmin={isAdmin} editing={editing} onEdit={beginEdit} onDelete={deleteEntry} onEditChange={onEditChange} onSave={saveEdit} onCancel={() => setEditing(null)} />
@@ -618,15 +685,7 @@ export default function MoneyPage() {
               <div className="mt-2"><StatusBadge {...backupStatus} /></div>
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Metric label="Total saved" value={formatTaka(backupBalance)} />
-            <Metric label="Remaining target" value={formatTaka(backupSummary.remaining)} />
-          </div>
-          <div className="mt-4 rounded-xl bg-white/5 p-4">
-            <div className="flex justify-between gap-2 text-sm"><span className="text-gray-300">Savings progress</span><span className="text-gray-400">{formatTaka(backupBalance)} / {formatTaka(backupFundTarget)}</span></div>
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Backup fund savings progress" aria-valuemin={0} aria-valuemax={backupFundTarget} aria-valuenow={Math.min(backupBalance, backupFundTarget)}><div className="h-full rounded-full bg-violet-400 transition-[width] duration-500" style={{ width: `${backupSummary.progress}%` }} /></div>
-          </div>
-          <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBackupContribution}>
+          <form className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBackupContribution}>
             <label className="text-sm text-gray-300">Contributor
               <select className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0d1220] px-3 py-3 text-white" value={backupName} onChange={(event) => setBackupName(event.target.value)}>
                 {familyMembers.map((member) => <option key={member} value={member}>{member}</option>)}
@@ -638,6 +697,14 @@ export default function MoneyPage() {
             <TextInput label="Note (optional)" value={backupNote} onChange={setBackupNote} />
             <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Add to Backup Fund</button>
           </form>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Metric label="Total saved" value={formatTaka(backupBalance)} />
+            <Metric label="Remaining target" value={formatTaka(backupSummary.remaining)} />
+          </div>
+          <div className="mt-4 rounded-xl bg-white/5 p-4">
+            <div className="flex justify-between gap-2 text-sm"><span className="text-gray-300">Savings progress</span><span className="text-gray-400">{formatTaka(backupBalance)} / {formatTaka(backupFundTarget)}</span></div>
+            <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Backup fund savings progress" aria-valuemin={0} aria-valuemax={backupFundTarget} aria-valuenow={Math.min(backupBalance, backupFundTarget)}><div className="h-full rounded-full bg-violet-400 transition-[width] duration-500" style={{ width: `${backupSummary.progress}%` }} /></div>
+          </div>
           {isAdmin && (
             <div className="mt-5 rounded-xl border border-violet-400/20 bg-violet-500/5 p-4">
               <h3 className="font-semibold text-violet-200">Admin controls - Niloy</h3>
