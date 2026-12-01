@@ -87,13 +87,14 @@ export default function DashboardClient({ familyPhotoAvailable }: { familyPhotoA
       <section className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:space-y-10 lg:p-10">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm tracking-wide text-gray-400">YOUR FAMILY WORKSPACE</p>
+            <p className="text-sm tracking-wide text-gray-400">A SHARED PLACE FOR US</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-              Family<span className="text-violet-400">.</span>
+              Our Family Workshop<span className="text-violet-400">.</span>
             </h1>
           </div>
-          <div className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-gray-300">
-            Shared family workspace
+          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-gray-300">
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4 text-cyan-200"><path d="M16 8.2c0 4.2-6 9.1-6 9.1S4 12.4 4 8.2a6 6 0 1 1 12 0Z" stroke="currentColor" strokeWidth="1.5"/><circle cx="10" cy="8" r="2" stroke="currentColor" strokeWidth="1.5"/></svg>
+            <span><span className="text-gray-400">Our Location:</span> Uttara Sector 12</span>
           </div>
         </header>
 
@@ -119,7 +120,7 @@ export default function DashboardClient({ familyPhotoAvailable }: { familyPhotoA
           )}
         </section>
 
-        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-5" aria-label="Family shortcuts">
+        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Family shortcuts">
           <Link
             href="/money"
             className="group rounded-2xl border border-amber-300/20 bg-gradient-to-br from-amber-500/15 to-[#111827] p-5 transition hover:-translate-y-0.5 hover:border-amber-200/40"
@@ -133,7 +134,6 @@ export default function DashboardClient({ familyPhotoAvailable }: { familyPhotoA
           </Link>
           <ShortcutCard href="/chat" eyebrow="Stay connected" title="Family Chat" detail="Visit your family conversation." />
           <ShortcutCard href="/rent-calendar" eyebrow="Landlord payments" title="Rent Calendar" detail="Review and update each month’s rent status." />
-          <ShortcutCard href="/history" eyebrow="Look back" title="History" detail="Review family activity and records." />
           <ShortcutCard href="/members" eyebrow="Your people" title="Members" detail="See the family member list." />
         </section>
 

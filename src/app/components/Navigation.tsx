@@ -8,7 +8,6 @@ const links = [
   { name: "House Tracker", href: "/money" },
   { name: "Rent Calendar", href: "/rent-calendar" },
   { name: "Family Chat", href: "/chat" },
-  { name: "History", href: "/history" },
   { name: "Members", href: "/members" },
   { name: "Info", href: "/info" },
   { name: "Developer", href: "/developer" },

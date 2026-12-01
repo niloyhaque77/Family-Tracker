@@ -48,12 +48,11 @@ export function activeRecords(records: FinanceRecord[], kind: FinanceKind) {
   return visibleRecords(records).filter((record) => record.kind === kind);
 }
 
-/** Hide deleted records and older deletion audits from every user-facing view. */
+/** Hide deleted records and internal audit entries from every user-facing view. */
 export function visibleRecords(records: FinanceRecord[]) {
   return records.filter((record) => {
     if (record.voided) return false;
-    if (record.kind !== "admin-audit") return true;
-    return !/\bdelet(?:e|ed|ion)\b/i.test(`${record.action ?? ""} ${record.note}`);
+    return record.kind !== "admin-audit";
   });
 }
 

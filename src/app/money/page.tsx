@@ -164,7 +164,7 @@ function FragmentRows({
   onCancel: () => void;
 }) {
   const isEditing = editing?.id === entry.id;
-  const canEdit = isAdmin && entry.kind !== "admin-audit";
+  const canEdit = isAdmin;
 
   return (
     <>
@@ -201,9 +201,7 @@ function FragmentRows({
                   Delete
                 </button>
               </div>
-            ) : (
-              <span className="text-xs text-gray-600">Audit log</span>
-            )}
+            ) : null}
           </td>
         )}
       </tr>
@@ -402,26 +400,22 @@ export default function MoneyPage() {
 
   async function resetRentRecords() {
     if (!ready || !isAdmin) return;
-    const confirmed = window.confirm(
-      "Reset active House Rent contributions and landlord payments? Previous entries will be hidden from History and excluded from totals. This does not affect Bazar or Backup Fund records.",
-    );
-    if (!confirmed) return;
-    const audit = makeEntry(
-      "House Rent",
-      "admin-audit",
-      currentMember,
-      0,
-      "Monthly House Rent records were reset.",
-      "Monthly rent reset",
-    );
-    await updateRecords((current) => [
-      ...current.map((entry) =>
+    if (!window.confirm("Are you sure you want to reset all rent records? This action cannot be undone.")) return;
+    if (!window.confirm("Confirm again: reset House Rent contributions and landlord payment records only? Bazar, Backup Fund, Payment Calendar, and all other sections will stay unchanged.")) return;
+
+    const succeeded = await updateRecords((current) =>
+      current.map((entry) =>
         entry.kind === "rent-contribution" || entry.kind === "landlord-payment"
           ? { ...entry, voided: true }
           : entry,
       ),
-      audit,
-    ]);
+    );
+    if (succeeded) {
+      setEditing(null);
+      window.alert("Rent records have been reset successfully.");
+    } else {
+      window.alert("Could not reset rent records because the online save failed. Please try again.");
+    }
   }
 
   function beginEdit(entry: FinanceRecord) {
@@ -450,16 +444,8 @@ export default function MoneyPage() {
       return;
     }
     const updated = { ...original, name, amount, note: editing.note.trim() };
-    const audit = makeEntry(
-      original.category,
-      "admin-audit",
-      currentMember,
-      amount,
-      `Edited ${original.name}'s ${original.category} entry from ${formatTaka(original.amount)} to ${formatTaka(amount)}.`,
-      "Entry edited",
-    );
     if (await updateRecords((current) =>
-      current.map((entry) => (entry.id === original.id ? updated : entry)).concat(audit),
+      current.map((entry) => (entry.id === original.id ? updated : entry)),
     )) setEditing(null);
   }
 
@@ -583,7 +569,7 @@ export default function MoneyPage() {
                 <TextInput label="Note (optional)" value={landlordPaymentNote} onChange={setLandlordPaymentNote} />
                 <button className="rounded-xl bg-violet-500 px-5 py-3 font-medium hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">Record landlord payment</button>
               </form>
-              <button type="button" className="mt-3 rounded-xl border border-red-400/30 px-4 py-2 text-sm text-red-300 hover:bg-red-400/10" onClick={resetRentRecords}>Reset monthly rent records</button>
+              <button type="button" disabled={!ready} className="mt-3 rounded-xl border border-red-400/30 px-4 py-2 text-sm text-red-300 hover:bg-red-400/10 disabled:cursor-not-allowed disabled:opacity-50" onClick={resetRentRecords}>Reset Rent Records</button>
             </div>
           )}
 
