@@ -13,6 +13,41 @@ export const familyProfiles = familyMembers.map((name) => ({
   role: name === "Niloy" ? "Admin" : "Member",
 })) as ReadonlyArray<{ name: (typeof familyMembers)[number]; role: "Admin" | "Member" }>;
 
+/** Per-member login passwords. A member can only enter the portal with this password. */
+export const memberPasswords: Record<string, string> = {
+  Niloy: "niloy1602",
+  Muku: "muku567",
+  Mishu: "mishu567",
+  Mitul: "mitul567",
+  Ishrat: "ishrat567",
+  Ammu: "ammu567",
+  Maiza: "maiza567",
+};
+
+function hashToken(input: string): string {
+  let hash = 5381;
+  for (let index = 0; index < input.length; index += 1) {
+    hash = ((hash << 5) + hash + input.charCodeAt(index)) | 0;
+  }
+  return (hash >>> 0).toString(36);
+}
+
+/**
+ * A tamper-evident token for a member session. It is derived from the member name
+ * and that member's password, so changing the stored member name without the matching
+ * password produces an invalid token and forces a fresh login.
+ */
+export function memberSessionToken(name: string): string {
+  const password = memberPasswords[name];
+  if (!password) return "";
+  return hashToken(`${name}::${password}`);
+}
+
+/** Returns true when the name is a known member that has a login password. */
+export function canMemberLogin(name: string | null): name is string {
+  return Boolean(name && memberPasswords[name]);
+}
+
 export const avatarOptions = [
   { id: "baby-girl", label: "Baby girl", background: "#fce7f3", hair: "#6b3f35", shirt: "#e879a8" },
   { id: "young-boy", label: "Young boy", background: "#dbeafe", hair: "#44352d", shirt: "#4f8edb" },

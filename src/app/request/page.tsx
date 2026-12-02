@@ -132,10 +132,10 @@ export default function RequestPage() {
       <form onSubmit={submitRequest} className="portal-card rounded-3xl p-5 sm:p-7">
         <div className="grid gap-3.5 sm:grid-cols-2">
           <div className="rounded-2xl border border-white/10 bg-[#070a13] px-4 py-3">
-            <span className="block text-[11px] font-medium uppercase tracking-wider text-gray-500">Selected family profile</span>
-            <div className="mt-1.5 flex items-center gap-2.5">
-              {currentMember && <MemberAvatar name={currentMember} size="sm" />}
-              <span className="text-sm font-medium text-white">{currentMember ?? "No profile selected"}</span>
+            <span className="block text-[11px] font-medium uppercase tracking-wider text-gray-500">Posting as</span>
+            <div className="mt-2 flex items-center gap-2.5">
+              <MemberAvatar name={currentMember ?? "Family member"} size="sm" />
+              <span className="truncate text-sm font-medium text-gray-200">{currentMember ?? "Family member"}</span>
             </div>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#070a13] px-4 py-3">
@@ -195,7 +195,7 @@ export default function RequestPage() {
         </div>
 
         <p className="mt-3 text-xs leading-5 text-gray-500">
-          The selected profile is a local convenience setting, not a verified identity.
+          This request is posted under your logged-in profile. Switch profiles requires logging in again.
         </p>
       </form>
 

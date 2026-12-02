@@ -40,7 +40,7 @@ export default function MobileBottomNav() {
   function switchMember() {
     setDrawerOpen(false);
     clearCurrentMember();
-    router.replace("/");
+    router.replace("/login");
   }
 
   return (

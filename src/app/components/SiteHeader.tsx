@@ -17,7 +17,7 @@ export default function SiteHeader() {
 
   function switchMember() {
     clearCurrentMember();
-    router.replace("/");
+    router.replace("/login");
   }
 
   return (

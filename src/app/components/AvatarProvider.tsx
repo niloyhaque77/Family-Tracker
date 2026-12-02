@@ -1,20 +1,42 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { avatarOptions, familyProfiles, type AvatarId, type AvatarSelection } from "../member-data";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  avatarOptions,
+  canMemberLogin,
+  memberPasswords,
+  memberSessionToken,
+  type AvatarId,
+  type AvatarSelection,
+} from "../member-data";
 
 const storageKey = "family-portal-avatar-selections";
-const memberStorageKey = "family-portal-selected-member";
+const sessionStorageKey = "family-portal-member-session";
 type AvatarMap = Record<string, AvatarSelection>;
+type StoredSession = { name: string; token: string };
 
 const AvatarContext = createContext<{
   avatars: AvatarMap;
   chooseAvatar: (member: string, avatarId: AvatarId) => void;
   currentMember: string | null;
   sessionReady: boolean;
-  setCurrentMember: (member: string) => void;
+  loginMember: (member: string, password: string) => boolean;
   clearCurrentMember: () => void;
 } | null>(null);
+
+function readValidSession(): string | null {
+  try {
+    const raw = window.localStorage.getItem(sessionStorageKey);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const { name, token } = parsed as Partial<StoredSession>;
+    if (!name || !canMemberLogin(name) || token !== memberSessionToken(name)) return null;
+    return name;
+  } catch {
+    return null;
+  }
+}
 
 export function AvatarProvider({ children }: { children: ReactNode }) {
   const [avatars, setAvatars] = useState<AvatarMap>({});
@@ -24,10 +46,7 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-        const savedMember = window.localStorage.getItem(memberStorageKey);
-        if (familyProfiles.some((profile) => profile.name === savedMember)) {
-          setSelectedMember(savedMember);
-        }
+        setSelectedMember(readValidSession());
 
         const stored = window.localStorage.getItem(storageKey);
         if (stored) {
@@ -50,20 +69,34 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  function setCurrentMember(member: string) {
-    if (!familyProfiles.some((profile) => profile.name === member)) return;
+  // If the session is changed or cleared in another tab (or tampered with), re-validate it.
+  // An invalid session drops the current member, which sends the user back to the login page.
+  useEffect(() => {
+    function handleStorage(event: StorageEvent) {
+      if (event.key !== sessionStorageKey && event.key !== null) return;
+      setSelectedMember(readValidSession());
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  const loginMember = useCallback((member: string, password: string) => {
+    if (!canMemberLogin(member)) return false;
+    if (memberPasswords[member] !== password) return false;
+    const token = memberSessionToken(member);
     setSelectedMember(member);
     try {
-      window.localStorage.setItem(memberStorageKey, member);
+      window.localStorage.setItem(sessionStorageKey, JSON.stringify({ name: member, token }));
     } catch {
       // The selection still applies for this page session if storage is unavailable.
     }
-  }
+    return true;
+  }, []);
 
   function clearCurrentMember() {
     setSelectedMember(null);
     try {
-      window.localStorage.removeItem(memberStorageKey);
+      window.localStorage.removeItem(sessionStorageKey);
     } catch {
       // The selection still clears for this page session if storage is unavailable.
     }
@@ -85,7 +118,7 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
       chooseAvatar,
       currentMember,
       sessionReady,
-      setCurrentMember,
+      loginMember,
       clearCurrentMember,
     }}>
       {children}

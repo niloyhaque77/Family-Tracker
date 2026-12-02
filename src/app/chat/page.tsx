@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import MemberAvatar from "../components/MemberAvatar";
+import MemberProfileSelect from "../components/MemberProfileSelect";
 import { useMemberAvatars } from "../components/AvatarProvider";
 import { familyMembers } from "../member-data";
 import { createClient } from "../../lib/supabase/client";
@@ -117,6 +118,7 @@ export default function NoticeBoardPage() {
           </div>
 
           <form onSubmit={postNotice} className="border-b border-white/10 p-4 sm:p-5">
+            <MemberProfileSelect label="Posting as" id="notice-member" className="mb-3" />
             <label htmlFor="notice-title" className="text-sm font-medium text-gray-200">Post a notice</label>
             <input
               id="notice-title"
