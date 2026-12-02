@@ -208,7 +208,8 @@ function initialsOf(name: string) {
 export default function FamilyTree({ photos = {} }: { photos?: Record<string, string> }) {
   const [selectedId, setSelectedId] = useState<MemberId | null>(null);
   const [hoveredId, setHoveredId] = useState<MemberId | null>(null);
-  const [zoomed, setZoomed] = useState(false);
+  // Start at native 100% scale on every visit; members can still choose fit-to-phone.
+  const [zoomed, setZoomed] = useState(true);
   const [metrics, setMetrics] = useState<{ width: number; height: number } | null>(null);
 
   const viewportRef = useRef<HTMLDivElement>(null);
