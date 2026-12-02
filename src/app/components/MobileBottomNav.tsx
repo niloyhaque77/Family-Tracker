@@ -8,7 +8,7 @@ import { useMemberAvatars } from "./AvatarProvider";
 import MemberAvatar from "./MemberAvatar";
 import { isNavActive, portalNavItems } from "./portal-nav";
 
-const primaryDockHrefs = ["/dashboard", "/money", "/request", "/info"] as const;
+const primaryDockHrefs = ["/dashboard", "/money", "/chat", "/request"] as const;
 
 export default function MobileBottomNav() {
   const pathname = usePathname();

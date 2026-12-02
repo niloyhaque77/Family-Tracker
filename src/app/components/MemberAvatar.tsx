@@ -1,6 +1,7 @@
 "use client";
 
-import { avatarOptions } from "../member-data";
+import Image from "next/image";
+import { avatarOptions, memberPhotoMap } from "../member-data";
 import { useMemberAvatars } from "./AvatarProvider";
 
 const defaultPalettes: Record<string, { background: string; hair: string; shirt: string }> = {
@@ -23,10 +24,29 @@ export default function MemberAvatar({
   avatarId?: string;
 }) {
   const { avatars } = useMemberAvatars();
+  const dimensions = size === "sm" ? "h-8 w-8" : size === "lg" ? "h-16 w-16" : "h-11 w-11";
+  const photoSrc = !avatarOverride ? memberPhotoMap[name] : undefined;
+
+  if (photoSrc) {
+    const pixelSize = size === "sm" ? "32px" : size === "lg" ? "64px" : "44px";
+    return (
+      <span
+        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-[#0e1526] ${dimensions}`}
+      >
+        <Image
+          src={photoSrc}
+          alt={name}
+          fill
+          sizes={pixelSize}
+          className="object-cover object-top"
+        />
+      </span>
+    );
+  }
+
   const avatarId = avatarOverride ?? avatars[name] ?? (name === "Maiza" ? "baby-girl" : "default");
   const option = avatarOptions.find((avatar) => avatar.id === avatarId);
   const palette = defaultPalettes[name] ?? { background: "#312e4b", hair: "#312e3b", shirt: "#a78bfa" };
-  const dimensions = size === "sm" ? "h-8 w-8" : size === "lg" ? "h-16 w-16" : "h-11 w-11";
   const background = option?.background ?? palette.background;
   const hair = option?.hair ?? palette.hair;
   const shirt = option?.shirt ?? palette.shirt;

@@ -131,40 +131,10 @@ export default function DashboardClient({
           </div>
         </section>
 
-        {/* Mobile-first Bento Shortcuts */}
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="Family shortcuts">
-          <Link
-            href="/money"
-            className="group col-span-2 flex flex-col justify-between rounded-2xl border border-amber-300/25 bg-gradient-to-br from-amber-500/18 via-[#14192b] to-[#0d1220] p-4 transition hover:-translate-y-0.5 hover:border-amber-200/45 active:scale-[0.98] sm:p-5 lg:col-span-1"
-          >
-            <div>
-              <span className="inline-flex rounded-xl bg-amber-400/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-amber-200">
-                Finances
-              </span>
-              <h2 className="mt-3 text-lg font-semibold sm:text-xl">House Tracker</h2>
-              <p className="mt-1 text-xs text-gray-400 sm:text-sm">Rent, Bazar &amp; Backup records.</p>
-            </div>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 sm:text-sm">
-              Open tracker <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">&rarr;</span>
-            </span>
-          </Link>
-
-          <ShortcutCard href="/rent-calendar" eyebrow="Landlord" title="Rent Calendar" detail="Monthly rent payment status." />
-          <ShortcutCard href="/info" eyebrow="All-in-one" title="Portal Summary" detail="See all totals & activity." />
-          <ShortcutCard href="/request" eyebrow="Ideas" title="Feature Request" detail="Suggest improvements." />
-          <ShortcutCard href="/chat" eyebrow="Updates" title="Notice Board" detail="Shared family notices." />
-          <ShortcutCard href="/members" eyebrow="Profiles" title="Members" detail="Customize member avatars." />
-          <ShortcutCard href="#family-tree" eyebrow="Generations" title="Family Tree" detail="Explore our family hierarchy." />
-          <ShortcutCard href="/developer" eyebrow="Developer" title="Developer" detail="Hasibul Haque Niloy · NSU." className="col-span-2 lg:col-span-1" />
-        </section>
-
-        {/* Financial Summaries */}
+        {/* Live Financial Snapshot (directly after family photo) */}
         <section aria-label="Financial summaries" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold sm:text-xl">Live Financial Snapshot</h2>
-            <Link href="/info" className="text-xs font-medium text-violet-300 hover:text-violet-200 sm:text-sm">
-              Full summary &rarr;
-            </Link>
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
             <FinanceSummary
@@ -205,6 +175,31 @@ export default function DashboardClient({
               </Link>
             </article>
           </div>
+        </section>
+
+        {/* Mobile-first Bento Shortcuts */}
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="Family shortcuts">
+          <Link
+            href="/money"
+            className="group col-span-2 flex flex-col justify-between rounded-2xl border border-amber-300/25 bg-gradient-to-br from-amber-500/18 via-[#14192b] to-[#0d1220] p-4 transition hover:-translate-y-0.5 hover:border-amber-200/45 active:scale-[0.98] sm:p-5 lg:col-span-2"
+          >
+            <div>
+              <span className="inline-flex rounded-xl bg-amber-400/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-amber-200">
+                Finances
+              </span>
+              <h2 className="mt-3 text-lg font-semibold sm:text-xl">House Tracker</h2>
+              <p className="mt-1 text-xs text-gray-400 sm:text-sm">Rent, Bazar &amp; Backup records.</p>
+            </div>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 sm:text-sm">
+              Open tracker <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">&rarr;</span>
+            </span>
+          </Link>
+
+          <ShortcutCard href="/rent-calendar" eyebrow="Landlord" title="Rent Calendar" detail="Monthly rent payment status." />
+          <ShortcutCard href="/request" eyebrow="Ideas" title="Feature Request" detail="Suggest improvements." />
+          <ShortcutCard href="/chat" eyebrow="Updates" title="Notice Board" detail="Shared family notices." />
+          <ShortcutCard href="#family-tree" eyebrow="Generations" title="Family Tree" detail="Explore our family hierarchy." />
+          <ShortcutCard href="/developer" eyebrow="Developer" title="Developer" detail="Hasibul Haque Niloy · NSU." />
         </section>
 
         <SharedMemories photos={memories} />

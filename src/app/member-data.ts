@@ -24,3 +24,26 @@ export const avatarOptions = [
 
 export type AvatarId = (typeof avatarOptions)[number]["id"];
 export type AvatarSelection = AvatarId | "default";
+
+export const memberPhotoMap: Record<string, string> = {
+  Niloy: "/family-tree/Hasibul%20Haque%20Niloy.jpg",
+  "Hasibul Haque Niloy": "/family-tree/Hasibul%20Haque%20Niloy.jpg",
+  Muku: "/family-tree/Jasmine%20Akter.jpg",
+  "Boro Mama": "/family-tree/boromama.jpg",
+  "Sabbir Hossain": "/family-tree/Sabbir%20Hossain.jpg",
+  Mishu: "/family-tree/Farzana%20Haque%20Mishu.jpg",
+  Mishapu: "/family-tree/Farzana%20Haque%20Mishu.jpg",
+  "Farzana Haque Mishu": "/family-tree/Farzana%20Haque%20Mishu.jpg",
+  Mitul: "/family-tree/Fouzia%20Mitul.jpg",
+  "Fouzia Mitul": "/family-tree/Fouzia%20Mitul.jpg",
+  Ishrat: "/family-tree/Ishrat%20Jahan.jpg",
+  Isu: "/family-tree/Ishrat%20Jahan.jpg",
+  "Ishrat Jahan": "/family-tree/Ishrat%20Jahan.jpg",
+  Ammu: "/family-tree/Hasina%20Akter.jpg",
+  "Hasina Akter": "/family-tree/Hasina%20Akter.jpg",
+  Maiza: "/family-tree/Maiza%20Hasan.jpg",
+  "Maiza Hasan": "/family-tree/Maiza%20Hasan.jpg",
+  "Zahirul Haque": "/family-tree/Zahirul%20Haque.jpg",
+  "Jasmine Akter": "/family-tree/Jasmine%20Akter.jpg",
+  "Mehedi Hasan": "/family-tree/Mehedi%20Hasan.jpg",
+};

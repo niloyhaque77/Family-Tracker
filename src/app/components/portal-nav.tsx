@@ -57,20 +57,6 @@ export const portalNavItems: PortalNavItem[] = [
     ),
   },
   {
-    name: "Members",
-    shortName: "Members",
-    href: "/members",
-    description: "Profiles & custom avatars",
-    icon: (className = "h-4 w-4") => (
-      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
-        <circle cx="7.5" cy="7" r="2.75" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M2.75 16a4.75 4.75 0 0 1 9.5 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="14" cy="7.5" r="2" stroke="currentColor" strokeWidth="1.4" />
-        <path d="M13.8 11.7A3.8 3.8 0 0 1 17.25 15.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
     name: "Request",
     shortName: "Request",
     href: "/request",
@@ -79,18 +65,6 @@ export const portalNavItems: PortalNavItem[] = [
       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
         <path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.05 5.05l1.4 1.4M13.55 13.55l1.4 1.4M14.95 5.05l-1.4 1.4M6.45 13.55l-1.4 1.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-    ),
-  },
-  {
-    name: "Info",
-    shortName: "Info",
-    href: "/info",
-    description: "All-in-one FamilyPort summary",
-    icon: (className = "h-4 w-4") => (
-      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
-        <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M10 9v4.5M10 6.5h.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
       </svg>
     ),
   },

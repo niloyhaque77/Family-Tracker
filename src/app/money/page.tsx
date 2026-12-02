@@ -19,6 +19,7 @@ import {
 } from "../finance-data";
 
 const rentMembers = ["Boro Mama", "Mishapu", "Isu"] as const;
+const bazarMembers = [...familyMembers, "Boro Mama"] as const;
 const customNameOption = "__custom_name__";
 
 type EditValues = { id: string; name: string; amount: string; note: string };
@@ -794,26 +795,30 @@ export default function MoneyPage() {
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
             <div>
               <h2 id="bazar-heading" className="text-xl font-bold tracking-tight">BAZAR</h2>
-              <p className="mt-1 text-sm text-gray-400">Contributions from all seven members; no fixed target.</p>
+              <p className="mt-1 text-sm text-gray-400">Contributions from family members, including Boro Mama; no fixed target.</p>
             </div>
             <StatusBadge {...bazarStatus} />
           </div>
           <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBazarContribution}>
-            <label className="text-sm text-gray-300">
-              Contributor
-              <select
-                className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white"
-                value={bazarName}
-                onChange={(event) => setBazarName(event.target.value)}
-              >
-                {familyMembers.map((member) => (
-                  <option key={member} value={member}>
-                    {member}
-                  </option>
-                ))}
-                <option value={customNameOption}>Custom Name</option>
-              </select>
-            </label>
+            <div>
+              <label htmlFor="bazar-contributor" className="text-sm text-gray-300">Contributor</label>
+              <div className="mt-1.5 flex items-center gap-2">
+                <MemberAvatar name={bazarName === customNameOption ? customBazarName || "Family member" : bazarName} />
+                <select
+                  id="bazar-contributor"
+                  className="min-w-0 flex-1 rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white"
+                  value={bazarName}
+                  onChange={(event) => setBazarName(event.target.value)}
+                >
+                  {bazarMembers.map((member) => (
+                    <option key={member} value={member}>
+                      {member}
+                    </option>
+                  ))}
+                  <option value={customNameOption}>Custom Name</option>
+                </select>
+              </div>
+            </div>
             {bazarName === customNameOption && (
               <TextInput label="Custom name" value={customBazarName} onChange={setCustomBazarName} required />
             )}
