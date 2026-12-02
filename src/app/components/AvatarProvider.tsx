@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import {
   avatarOptions,
   canMemberLogin,
-  memberPasswords,
+  memberPins,
   memberSessionToken,
   type AvatarId,
   type AvatarSelection,
@@ -20,7 +20,7 @@ const AvatarContext = createContext<{
   chooseAvatar: (member: string, avatarId: AvatarId) => void;
   currentMember: string | null;
   sessionReady: boolean;
-  loginMember: (member: string, password: string) => boolean;
+  loginMember: (member: string, pin: string) => boolean;
   clearCurrentMember: () => void;
 } | null>(null);
 
@@ -80,9 +80,9 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  const loginMember = useCallback((member: string, password: string) => {
+  const loginMember = useCallback((member: string, pin: string) => {
     if (!canMemberLogin(member)) return false;
-    if (memberPasswords[member] !== password) return false;
+    if (memberPins[member] !== pin) return false;
     const token = memberSessionToken(member);
     setSelectedMember(member);
     try {

@@ -10,7 +10,7 @@ export default function LoginForm() {
   const router = useRouter();
   const { loginMember } = useMemberAvatars();
   const [selectedMember, setSelectedMember] = useState<string | null>(null);
-  const [password, setPassword] = useState("");
+  const [pin, setPin] = useState("");
   const [invalid, setInvalid] = useState(false);
 
   const loginProfiles = familyProfiles.filter((profile) => canMemberLogin(profile.name));
@@ -18,8 +18,8 @@ export default function LoginForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedMember || !password) return;
-    if (loginMember(selectedMember, password)) {
+    if (!selectedMember || !pin) return;
+    if (loginMember(selectedMember, pin)) {
       setInvalid(false);
       router.replace("/");
       return;
@@ -27,9 +27,9 @@ export default function LoginForm() {
     setInvalid(true);
   }
 
-  function chooseMember(name: string) {
+  function chooseMember(name: string | null) {
     setSelectedMember(name);
-    setPassword("");
+    setPin("");
     setInvalid(false);
   }
 
@@ -50,7 +50,7 @@ export default function LoginForm() {
             <span className="text-violet-400">!</span>
           </h1>
           <p className="mt-2.5 text-sm text-gray-400 sm:text-base">
-            {selectedProfile ? "Enter your password to continue." : "Choose your profile to log in."}
+            {selectedProfile ? "Enter your PIN to continue." : "Choose your profile to log in."}
           </p>
         </div>
 
@@ -85,46 +85,60 @@ export default function LoginForm() {
               </div>
               <button
                 type="button"
-                onClick={() => chooseMember("")}
+                onClick={() => chooseMember(null)}
                 className="ml-auto rounded-lg px-3 py-2 text-sm text-violet-200 transition hover:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-violet-400"
               >
                 Change
               </button>
             </div>
 
-            <label htmlFor="member-password" className="block text-[11px] font-medium uppercase tracking-wider text-gray-400">
-              Password
-            </label>
-            <input
-              id="member-password"
-              type="password"
-              value={password}
-              autoComplete="current-password"
-              autoFocus
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setInvalid(false);
-              }}
-              placeholder="Enter your password"
-              className={`mt-1.5 w-full rounded-xl border bg-[#070a13] px-3.5 py-3 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 ${
-                invalid
-                  ? "border-rose-400/60 focus:border-rose-400 focus:ring-rose-400/20"
-                  : "border-white/12 focus:border-violet-400/50 focus:ring-violet-400/20"
-              }`}
-            />
+            <fieldset>
+              <legend className="block text-center text-[11px] font-medium uppercase tracking-wider text-gray-400">
+                Enter PIN
+              </legend>
+              <div aria-live="polite" aria-label={`${pin.length} PIN digits entered`} className="my-4 flex min-h-8 justify-center gap-3">
+                {Array.from({ length: Math.max(4, pin.length) }, (_, index) => (
+                  <span key={index} className={`h-3 w-3 rounded-full ${index < pin.length ? "bg-violet-300" : "border border-white/30"}`} />
+                ))}
+              </div>
+              <div className="mx-auto grid max-w-xs grid-cols-3 gap-2.5">
+                {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
+                  <button
+                    key={digit}
+                    type="button"
+                    aria-label={`Enter ${digit}`}
+                    onClick={() => { setPin((value) => value.length < 8 ? value + digit : value); setInvalid(false); }}
+                    className="h-14 rounded-xl border border-white/10 bg-white/[0.04] text-xl font-semibold text-white transition hover:border-violet-400/50 hover:bg-violet-500/10 active:scale-95 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                  >
+                    {digit}
+                  </button>
+                ))}
+                <button type="button" onClick={() => { setPin(""); setInvalid(false); }} className="h-14 rounded-xl text-sm font-medium text-gray-400 hover:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-violet-400">Clear</button>
+                <button
+                  type="button"
+                  aria-label="Enter 0"
+                  onClick={() => { setPin((value) => value.length < 8 ? value + "0" : value); setInvalid(false); }}
+                  className="h-14 rounded-xl border border-white/10 bg-white/[0.04] text-xl font-semibold text-white transition hover:border-violet-400/50 hover:bg-violet-500/10 active:scale-95 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                >
+                  0
+                </button>
+                <button type="button" aria-label="Delete last digit" onClick={() => { setPin((value) => value.slice(0, -1)); setInvalid(false); }} className="h-14 rounded-xl text-xs font-medium text-gray-400 hover:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-violet-400">Back</button>
+              </div>
+            </fieldset>
             {invalid && (
               <p role="alert" className="mt-2 text-xs text-rose-300">
-                Incorrect password. Please try again.
+                Incorrect PIN. Please try again.
               </p>
             )}
             <button
               type="submit"
+              disabled={!pin}
               className="mt-4 w-full rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:from-violet-400 hover:to-indigo-400 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-violet-400"
             >
               Log in
             </button>
             <p className="mt-4 text-center text-xs leading-5 text-gray-400">
-              Forgot your password? Please contact the Developer for help.
+              Forgot your PIN? Please contact the Developer for help.
             </p>
           </form>
         )}

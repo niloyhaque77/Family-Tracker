@@ -13,15 +13,15 @@ export const familyProfiles = familyMembers.map((name) => ({
   role: name === "Niloy" ? "Admin" : "Member",
 })) as ReadonlyArray<{ name: (typeof familyMembers)[number]; role: "Admin" | "Member" }>;
 
-/** Per-member login passwords. A member can only enter the portal with this password. */
-export const memberPasswords: Record<string, string> = {
-  Niloy: "niloy1602",
-  Muku: "muku567",
-  Mishu: "mishu567",
-  Mitul: "mitul567",
-  Ishrat: "ishrat567",
-  Ammu: "ammu567",
-  Maiza: "maiza567",
+/** Per-member PINs used by the profile picker. */
+export const memberPins: Record<string, string> = {
+  Niloy: "1602",
+  Muku: "7140",
+  Mishu: "1254",
+  Mitul: "2989",
+  Ishrat: "7756",
+  Ammu: "9077",
+  Maiza: "7140",
 };
 
 function hashToken(input: string): string {
@@ -34,18 +34,18 @@ function hashToken(input: string): string {
 
 /**
  * A tamper-evident token for a member session. It is derived from the member name
- * and that member's password, so changing the stored member name without the matching
- * password produces an invalid token and forces a fresh login.
+ * and that member's PIN, so changing the stored member name without the matching
+ * PIN produces an invalid token and forces a fresh login.
  */
 export function memberSessionToken(name: string): string {
-  const password = memberPasswords[name];
-  if (!password) return "";
-  return hashToken(`${name}::${password}`);
+  const pin = memberPins[name];
+  if (!pin) return "";
+  return hashToken(`${name}::${pin}`);
 }
 
-/** Returns true when the name is a known member that has a login password. */
+/** Returns true when the name is a known member with a login PIN. */
 export function canMemberLogin(name: string | null): name is string {
-  return Boolean(name && memberPasswords[name]);
+  return Boolean(name && memberPins[name]);
 }
 
 export const avatarOptions = [
