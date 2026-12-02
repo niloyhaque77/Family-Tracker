@@ -10,6 +10,7 @@ import { RentPaymentProvider } from "./components/RentPaymentProvider";
 import MobileKeyboardAssist from "./components/MobileKeyboardAssist";
 import SwipeNavigation from "./components/SwipeNavigation";
 import MobileBottomNav from "./components/MobileBottomNav";
+import MemberActivityTracker from "./components/MemberActivityTracker";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <FinanceProvider>
             <RentPaymentProvider>
               <MobileKeyboardAssist />
+              <MemberActivityTracker />
               <SiteHeader />
               <MemberSessionGate>
                 <div className="min-w-0 flex-1">

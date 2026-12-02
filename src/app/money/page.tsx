@@ -25,6 +25,12 @@ const customNameOption = "__custom_name__";
 type EditValues = { id: string; name: string; amount: string; note: string };
 type HistoryEntry = FinanceRecord & { categoryLabel: string };
 
+function formatMonthKey(monthKey: string) {
+  const [year, month] = monthKey.split("-").map(Number);
+  return new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
 function formatTaka(amount: number) {
   return `\u09F3${amount.toLocaleString("en-BD")}`;
 }
@@ -36,6 +42,7 @@ function makeEntry(
   amount: number,
   note: string,
   action?: string,
+  monthKey?: string,
 ): FinanceRecord {
   const now = new Date();
   return {
@@ -53,7 +60,7 @@ function makeEntry(
       hour12: false,
     }),
     createdAt: now.getTime(),
-    monthKey: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
+    monthKey: monthKey ?? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
     action,
   };
 }
@@ -394,6 +401,8 @@ function FragmentRows({
 export default function MoneyPage() {
   const { records, ready, storageError, appendRecord, consumeBackupFund, updateRecords } = useFinanceRecords();
   const [currentMonthKey, setCurrentMonthKey] = useState<string | null>(null);
+  const [rentMonthKey, setRentMonthKey] = useState("");
+  const [backupMonthKey, setBackupMonthKey] = useState("");
   const { currentMember } = useMemberAvatars();
   const [rentName, setRentName] = useState<string>(rentMembers[0]);
   const [rentAmount, setRentAmount] = useState("");
@@ -414,7 +423,10 @@ export default function MoneyPage() {
   useEffect(() => {
     const updateMonth = () => {
       const now = new Date();
-      setCurrentMonthKey(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      setCurrentMonthKey(monthKey);
+      setRentMonthKey((current) => current || monthKey);
+      setBackupMonthKey((current) => current || monthKey);
     };
     updateMonth();
     const intervalId = window.setInterval(updateMonth, 60_000);
@@ -422,14 +434,18 @@ export default function MoneyPage() {
   }, []);
 
   const isAdmin = currentMember === "Niloy";
-  const rentContributions = activeRecords(records, "rent-contribution");
-  const rentSummary = calculateHouseRent(records);
+  const rentContributions = activeRecords(records, "rent-contribution").filter((entry) => entry.monthKey === rentMonthKey);
+  const rentMonthRecords = records.filter((entry) => entry.monthKey === rentMonthKey);
+  const rentSummary = calculateHouseRent(rentMonthRecords);
   const rentCollected = rentSummary.collected;
   const rentPaid = rentSummary.paidToLandlord;
   const rentUnpaid = rentSummary.remaining;
   const bazarContributions = activeRecords(records, "bazar-contribution");
   const backupSummary = calculateBackupFund(records);
   const backupBalance = backupSummary.balance;
+  const backupMonthDeposits = activeRecords(records, "backup-deposit")
+    .filter((entry) => entry.monthKey === backupMonthKey)
+    .reduce((total, entry) => total + entry.amount, 0);
   const hasBazarThisMonth = bazarContributions.some((entry) => {
     return currentMonthKey !== null && entry.monthKey === currentMonthKey;
   });
@@ -467,7 +483,7 @@ export default function MoneyPage() {
     event.preventDefault();
     const amount = Number(rentAmount);
     if (!ready || !rentMembers.includes(rentName as (typeof rentMembers)[number]) || !Number.isFinite(amount) || amount <= 0) return;
-    const entry = makeEntry("House Rent", "rent-contribution", rentName, amount, rentNote);
+    const entry = makeEntry("House Rent", "rent-contribution", rentName, amount, rentNote, undefined, rentMonthKey);
     if (await appendRecord(entry)) {
       setRentAmount("");
       setRentNote("");
@@ -486,6 +502,7 @@ export default function MoneyPage() {
       amount,
       landlordPaymentNote,
       "Paid to landlord",
+      rentMonthKey,
     );
     if (await appendRecord(payment)) {
       setLandlordPaymentAmount("");
@@ -511,7 +528,7 @@ export default function MoneyPage() {
     const amount = Number(backupAmount);
     const name = backupName === customNameOption ? customBackupName.trim() : backupName;
     if (!ready || !name || !Number.isFinite(amount) || amount <= 0) return;
-    const entry = makeEntry("Backup Fund", "backup-deposit", name, amount, backupNote, "Backup deposit");
+    const entry = makeEntry("Backup Fund", "backup-deposit", name, amount, backupNote, "Backup deposit", backupMonthKey);
     if (await appendRecord(entry)) {
       setBackupAmount("");
       setBackupNote("");
@@ -598,7 +615,7 @@ export default function MoneyPage() {
       .sort((first, second) => second.createdAt - first.createdAt)
       .map((entry) => ({
         ...entry,
-        categoryLabel: entry.action ?? entry.category,
+        categoryLabel: `${entry.action ?? entry.category} · ${formatMonthKey(entry.monthKey)}`,
       }));
   }
 
@@ -656,13 +673,17 @@ export default function MoneyPage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id="house-rent-heading" className="text-xl font-bold tracking-tight">HOUSE RENT</h2>
-              <p className="mt-1 text-sm text-gray-400">Monthly target: {formatTaka(houseRentTarget)}</p>
+              <p className="mt-1 text-sm text-gray-400">Monthly target: {formatTaka(houseRentTarget)} · {rentMonthKey ? formatMonthKey(rentMonthKey) : "Loading month"}</p>
             </div>
-            <StatusBadge {...rentStatus} />
+            <div className="flex items-center gap-2">
+              <label htmlFor="rent-month" className="sr-only">Rent month</label>
+              <input id="rent-month" type="month" value={rentMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setRentMonthKey(event.target.value)} className="rounded-xl border border-white/10 bg-[#070a13] px-3 py-2 text-sm text-white" />
+              <StatusBadge {...rentStatus} />
+            </div>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Metric label="Total collected" value={formatTaka(rentCollected)} />
+            <Metric label={`${rentMonthKey ? formatMonthKey(rentMonthKey) : "Monthly"} collected`} value={formatTaka(rentCollected)} />
             <Metric label="Paid to landlord" value={formatTaka(rentPaid)} />
             <Metric label="Remaining to reach target" value={formatTaka(rentUnpaid)} />
           </div>
@@ -738,6 +759,10 @@ export default function MoneyPage() {
                       </option>
                     ))}
                   </select>
+                </label>
+                <label className="text-sm text-gray-300">
+                  Which month is this rent for?
+                  <input type="month" required value={rentMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setRentMonthKey(event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white" />
                 </label>
                 <AmountInput label="Amount (BDT)" value={rentAmount} onChange={setRentAmount} />
                 <TextInput label="Note (optional)" value={rentNote} onChange={setRentNote} />
@@ -852,6 +877,8 @@ export default function MoneyPage() {
             <div>
               <h2 id="backup-heading" className="text-xl font-bold tracking-tight">BACKUP FUND</h2>
               <p className="mt-1 text-sm text-gray-400">Savings target: {formatTaka(backupFundTarget)}</p>
+              <label htmlFor="backup-month" className="sr-only">Backup month</label>
+              <input id="backup-month" type="month" value={backupMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setBackupMonthKey(event.target.value)} className="mt-3 rounded-xl border border-white/10 bg-[#070a13] px-3 py-2 text-sm text-white" />
             </div>
             <div className="portal-card-subtle rounded-2xl p-4 sm:min-w-56">
               <p className="text-xs uppercase tracking-wider text-gray-400">Available balance</p>
@@ -886,8 +913,9 @@ export default function MoneyPage() {
               Add to Backup Fund
             </button>
           </form>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Metric label="Total saved" value={formatTaka(backupBalance)} />
+            <Metric label={`${backupMonthKey ? formatMonthKey(backupMonthKey) : "Monthly"} deposited`} value={formatTaka(backupMonthDeposits)} />
             <Metric label="Remaining target" value={formatTaka(backupSummary.remaining)} />
           </div>
           <div className="portal-card-subtle mt-4 rounded-2xl p-4">

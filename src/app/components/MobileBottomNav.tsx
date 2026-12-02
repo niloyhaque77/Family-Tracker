@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { familyProfiles } from "../member-data";
 import { useMemberAvatars } from "./AvatarProvider";
 import MemberAvatar from "./MemberAvatar";
-import { isNavActive, portalNavItems } from "./portal-nav";
+import { adminNavItem, isNavActive, portalNavItems } from "./portal-nav";
 
 const primaryDockHrefs = ["/dashboard", "/money", "/chat", "/request"] as const;
 
@@ -17,6 +17,7 @@ export default function MobileBottomNav() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const profile = familyProfiles.find((item) => item.name === currentMember);
+  const visibleItems = profile?.role === "Admin" ? [...portalNavItems, adminNavItem] : portalNavItems;
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -77,7 +78,7 @@ export default function MobileBottomNav() {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              {portalNavItems.map((item) => {
+              {visibleItems.map((item) => {
                 const active = isNavActive(item.href, pathname);
                 return (
                   <Link

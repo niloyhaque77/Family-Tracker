@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { isNavActive, portalNavItems } from "./portal-nav";
+import { useMemberAvatars } from "./AvatarProvider";
+import { adminNavItem, isNavActive, portalNavItems } from "./portal-nav";
 
 export default function Navigation() {
   const pathname = usePathname();
   const router = useRouter();
+  const { currentMember } = useMemberAvatars();
   const navRef = useRef<HTMLElement>(null);
+  const visibleItems = currentMember === "Niloy" ? [...portalNavItems, adminNavItem] : portalNavItems;
 
   useEffect(() => {
     const activeEl = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -20,7 +23,7 @@ export default function Navigation() {
   return (
     <div className="portal-navigation-wrap">
       <nav ref={navRef} id="portal-main-navigation" aria-label="Main navigation" className="portal-navigation">
-        {portalNavItems.map((link) => {
+        {visibleItems.map((link) => {
           const active = isNavActive(link.href, pathname);
           return (
             <Link
