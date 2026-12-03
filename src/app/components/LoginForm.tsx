@@ -24,6 +24,7 @@ export default function LoginForm() {
       router.replace("/");
       return;
     }
+    setPin("");
     setInvalid(true);
   }
 

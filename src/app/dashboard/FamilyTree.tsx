@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 type MemberId =
+  | "boromama"
   | "zahirul"
   | "hasina"
   | "fouzia"
@@ -19,15 +20,24 @@ type TreeMember = {
   id: MemberId;
   name: string;
   role: string;
-  generation: "Parents" | "Children" | "Spouse" | "Granddaughter";
+  generation: "Parents" | "Uncle" | "Children" | "Spouse" | "Granddaughter";
   orderBadge?: string;
   accent: "violet" | "rose" | "cyan" | "emerald" | "amber";
   parents?: MemberId[];
+  siblings?: MemberId[];
   spouse?: MemberId;
   children?: MemberId[];
 };
 
 const familyTreeMembers: Record<MemberId, TreeMember> = {
+  boromama: {
+    id: "boromama",
+    name: "Boro Mama",
+    role: "Maternal Uncle",
+    generation: "Uncle",
+    accent: "amber",
+    siblings: ["hasina"],
+  },
   zahirul: {
     id: "zahirul",
     name: "Zahirul Haque",
@@ -44,6 +54,7 @@ const familyTreeMembers: Record<MemberId, TreeMember> = {
     generation: "Parents",
     accent: "rose",
     spouse: "zahirul",
+    siblings: ["boromama"],
     children: ["fouzia", "jasmine", "mishu", "sabbir", "ishrat", "niloy"],
   },
   fouzia: {
@@ -131,6 +142,7 @@ const childOrder: { id: MemberId; svgX: number }[] = [
 ];
 
 const quickJumpOrder: MemberId[] = [
+  "boromama",
   "zahirul",
   "hasina",
   "fouzia",
@@ -149,6 +161,7 @@ function getImmediateConnections(id: MemberId): Set<MemberId> {
   const member = familyTreeMembers[id];
   const connected = new Set<MemberId>([id]);
   member.parents?.forEach((p) => connected.add(p));
+  member.siblings?.forEach((sibling) => connected.add(sibling));
   if (member.spouse) connected.add(member.spouse);
   member.children?.forEach((c) => connected.add(c));
   return connected;
@@ -371,6 +384,11 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                   </strong>
                 </span>
               )}
+              {activeMember.siblings && (
+                <span className="text-gray-300">
+                  Sibling: <strong className="font-medium text-cyan-200">{activeMember.siblings.map((id) => familyTreeMembers[id].name).join(", ")}</strong>
+                </span>
+              )}
               {activeMember.spouse && (
                 <span className="text-gray-300">
                   Spouse:{" "}
@@ -425,7 +443,7 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
             {/* LEVEL 1: PARENTS */}
             <div className="flex flex-col items-center">
               <span className="mb-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">
-                Parents
+                Parents &amp; maternal uncle
               </span>
 
               <div className="relative flex items-center justify-center gap-4 lg:gap-6">
@@ -467,6 +485,31 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 <MemberNodeCard
                   member={familyTreeMembers.hasina}
                   photoSrc={photos.hasina}
+                  activeId={activeId}
+                  selectedId={selectedId}
+                  connectedIds={connectedIds}
+                  onSelect={focusMember}
+                  onHover={setHoveredId}
+                  widthClass="w-[146px] lg:w-[172px]"
+                />
+                <div className="flex w-10 flex-col items-center justify-center gap-1 lg:w-14" aria-label="Siblings">
+                  <svg viewBox="0 0 64 24" className="h-6 w-full overflow-visible" aria-hidden="true">
+                    <line
+                      x1="0"
+                      y1="12"
+                      x2="64"
+                      y2="12"
+                      stroke={activeId === "hasina" || activeId === "boromama" ? "#67e8f9" : "rgba(255,255,255,0.22)"}
+                      strokeWidth="2"
+                      strokeDasharray="4 3"
+                      className={activeId === "hasina" || activeId === "boromama" ? "family-tree-line-active" : ""}
+                    />
+                  </svg>
+                  <span className="text-[8px] uppercase tracking-wide text-gray-500">siblings</span>
+                </div>
+                <MemberNodeCard
+                  member={familyTreeMembers.boromama}
+                  photoSrc={photos.boromama}
                   activeId={activeId}
                   selectedId={selectedId}
                   connectedIds={connectedIds}

@@ -7,9 +7,15 @@ create table if not exists public.fp_member_activity_events (
   member_name text not null,
   event_type text not null check (event_type in ('login', 'heartbeat', 'logout')),
   occurred_at timestamptz not null default now(),
-  constraint fp_member_activity_events_name check (member_name in ('Niloy', 'Muku', 'Mishu', 'Mitul', 'Ishrat', 'Ammu', 'Maiza')),
+  constraint fp_member_activity_events_name check (member_name in ('Niloy', 'Boro Mama', 'Muku', 'Mishu', 'Mitul', 'Ishrat', 'Ammu', 'Maiza')),
   constraint fp_member_activity_events_id_session unique (id, session_id)
 );
+
+alter table public.fp_member_activity_events
+  drop constraint if exists fp_member_activity_events_name;
+alter table public.fp_member_activity_events
+  add constraint fp_member_activity_events_name
+  check (member_name in ('Niloy', 'Boro Mama', 'Muku', 'Mishu', 'Mitul', 'Ishrat', 'Ammu', 'Maiza'));
 
 create index if not exists fp_member_activity_events_occurred_at_idx
   on public.fp_member_activity_events (occurred_at desc);
@@ -26,7 +32,7 @@ create policy fp_member_activity_events_client_insert
   for insert
   to anon, authenticated
   with check (
-    member_name in ('Niloy', 'Muku', 'Mishu', 'Mitul', 'Ishrat', 'Ammu', 'Maiza')
+    member_name in ('Niloy', 'Boro Mama', 'Muku', 'Mishu', 'Mitul', 'Ishrat', 'Ammu', 'Maiza')
     and event_type in ('login', 'heartbeat', 'logout')
   );
 

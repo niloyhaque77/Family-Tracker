@@ -3,6 +3,7 @@ import { join } from "node:path";
 import DashboardClient from "./DashboardClient";
 
 const familyTreeAliases: Record<string, string[]> = {
+  boromama: ["boro mama", "boromama"],
   zahirul: ["zahirul haque", "zahirul"],
   hasina: ["hasina akter", "hasina"],
   fouzia: ["fouzia mitul", "fouzia", "mitul"],

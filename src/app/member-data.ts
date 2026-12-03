@@ -1,5 +1,6 @@
 export const familyMembers = [
   "Niloy",
+  "Boro Mama",
   "Muku",
   "Mishu",
   "Mitul",
@@ -16,6 +17,7 @@ export const familyProfiles = familyMembers.map((name) => ({
 /** Per-member PINs used by the profile picker. */
 export const memberPins: Record<string, string> = {
   Niloy: "1602",
+  "Boro Mama": "2234",
   Muku: "7140",
   Mishu: "1254",
   Mitul: "2989",

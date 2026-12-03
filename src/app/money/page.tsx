@@ -19,7 +19,7 @@ import {
 } from "../finance-data";
 
 const rentMembers = ["Boro Mama", "Mishapu", "Isu"] as const;
-const bazarMembers = [...familyMembers, "Boro Mama"] as const;
+const bazarMembers = familyMembers;
 const customNameOption = "__custom_name__";
 
 type EditValues = { id: string; name: string; amount: string; note: string };
