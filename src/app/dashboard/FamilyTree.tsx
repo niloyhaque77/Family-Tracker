@@ -185,10 +185,10 @@ function getRailSpan(activeId: MemberId | null): { x1: number; x2: number } | nu
 
 function accentStyles(accent: TreeMember["accent"], isSelected: boolean, isConnected: boolean) {
   if (isSelected) {
-    return "border-violet-300/80 bg-gradient-to-br from-violet-500/25 via-indigo-500/15 to-cyan-500/15 shadow-[0_0_24px_rgba(167,139,250,0.3)] ring-2 ring-violet-400/40";
+    return "border-violet-300/80 bg-gradient-to-b from-[#141c30]/95 to-[#0c1120]/95 shadow-[0_0_24px_rgba(167,139,250,0.3)] ring-2 ring-violet-400/40";
   }
   if (isConnected) {
-    return "border-cyan-300/60 bg-gradient-to-br from-cyan-500/15 to-violet-500/12 shadow-[0_0_18px_rgba(103,232,249,0.2)]";
+    return "border-cyan-300/60 bg-gradient-to-b from-[#141c30]/95 to-[#0c1120]/95 shadow-[0_0_18px_rgba(103,232,249,0.2)]";
   }
 
   const base = {
@@ -223,10 +223,12 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
   const [hoveredId, setHoveredId] = useState<MemberId | null>(null);
   // Start at native 100% scale on every visit; members can still choose fit-to-phone.
   const [zoomed, setZoomed] = useState(true);
+  const [introActive, setIntroActive] = useState(false);
   const [metrics, setMetrics] = useState<{ width: number; height: number } | null>(null);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+  const introPlayedRef = useRef(false);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -245,6 +247,32 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
     observer.observe(canvas);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (
+      !metrics ||
+      metrics.width >= 640 ||
+      !viewport ||
+      introPlayedRef.current ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) return;
+
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || introPlayedRef.current) return;
+      introPlayedRef.current = true;
+      setIntroActive(true);
+      timer = window.setTimeout(() => setIntroActive(false), 12_000);
+      observer.disconnect();
+    }, { threshold: 0.15 });
+    observer.observe(viewport);
+
+    return () => {
+      observer.disconnect();
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [metrics?.width]);
 
   const activeId = hoveredId ?? selectedId;
   const connectedIds = activeId ? getImmediateConnections(activeId) : null;
@@ -350,10 +378,10 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
       {/* Active Connection Spotlight Card */}
       <div
         aria-live="polite"
-        className="portal-card-subtle mt-3 flex min-h-12 flex-wrap items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs sm:px-4"
+        className="portal-card-subtle mt-3 flex min-h-12 flex-wrap items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs sm:px-4 lg:h-[76px] lg:min-h-[76px] lg:flex-nowrap lg:overflow-hidden"
       >
         {activeMember ? (
-          <div className="flex w-full flex-wrap items-center gap-3">
+          <div className="flex w-full flex-wrap items-center gap-3 lg:flex-nowrap lg:overflow-hidden">
             <span
               className={`relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border text-[11px] font-bold ${avatarBadgeColors(
                 activeMember.accent,
@@ -371,9 +399,9 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                 initialsOf(activeMember.name)
               )}
             </span>
-            <div className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="text-sm font-semibold text-white">{activeMember.name}</span>
-              <span className="rounded-full bg-violet-500/20 px-2.5 py-0.5 text-[11px] font-medium text-violet-200">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 lg:flex-nowrap lg:overflow-hidden">
+              <span className="shrink-0 text-sm font-semibold text-white">{activeMember.name}</span>
+              <span className="shrink-0 rounded-full bg-violet-500/20 px-2.5 py-0.5 text-[11px] font-medium text-violet-200">
                 {activeMember.role}
               </span>
               {activeMember.parents && (
@@ -419,7 +447,7 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
       {/* Unified Proper Hierarchical Tree (Scales cleanly to fit phone, native full size on laptop/PC) */}
       <div
         ref={viewportRef}
-        className={`mt-5 w-full ${zoomed ? "family-tree-scroll overflow-x-auto pb-3" : "overflow-hidden"}`}
+        className={`relative mt-5 w-full ${zoomed ? "family-tree-scroll overflow-x-auto pb-3" : "overflow-hidden"}`}
       >
         <div
           style={{
@@ -438,7 +466,7 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                   }
                 : undefined
             }
-            className="mx-auto w-full max-w-[1140px] pt-1 transition-transform duration-200 lg:w-full"
+            className={`mx-auto w-full max-w-[1140px] pt-1 transition-transform duration-200 lg:w-full ${introActive ? "family-tree-phone-intro" : ""}`}
           >
             {/* LEVEL 1: PARENTS */}
             <div className="flex flex-col items-center">
@@ -716,6 +744,11 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
             </div>
           </div>
         </div>
+        {introActive && isMobileViewport && (
+          <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/15 bg-[#0b1020]/90 px-3 py-1.5 text-[11px] font-medium text-white shadow-lg">
+            Swipe during the animation
+          </div>
+        )}
       </div>
     </section>
   );
@@ -753,7 +786,7 @@ function MemberNodeCard({
       onFocus={() => onHover(member.id)}
       onBlur={() => onHover(null)}
       aria-pressed={selectedId === member.id}
-      className={`group relative flex h-full flex-col items-center justify-between rounded-2xl border px-1.5 py-2.5 text-center transition duration-300 hover:-translate-y-1 active:scale-[0.98] focus:outline-none lg:p-3 ${widthClass} ${accentStyles(
+      className={`group relative flex h-full flex-col items-center justify-between rounded-2xl border px-1.5 py-2.5 text-center transition duration-500 active:scale-[0.98] focus:outline-none lg:p-3 ${widthClass} ${accentStyles(
         member.accent,
         isSelected,
         isConnected,

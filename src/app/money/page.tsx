@@ -13,6 +13,7 @@ import {
   houseRentTarget,
   removeFinanceRecord,
   visibleRecords,
+  formatFinanceTime,
   type FinanceCategory,
   type FinanceKind,
   type FinanceRecord,
@@ -53,11 +54,10 @@ function makeEntry(
     amount,
     note: note.trim(),
     date: now.toLocaleDateString("en-GB"),
-    time: now.toLocaleTimeString("en-GB", {
+    time: now.toLocaleTimeString("en-US", {
       hour: "2-digit",
       minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
+      hour12: true,
     }),
     createdAt: now.getTime(),
     monthKey: monthKey ?? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
@@ -191,10 +191,10 @@ function MobileHistoryCard({
   const isEditing = editing?.id === entry.id;
 
   return (
-    <article className="portal-card-subtle transaction-card min-w-0 rounded-2xl p-4">
+    <article className="portal-card-subtle transaction-card min-w-0 rounded-xl p-3 sm:rounded-2xl sm:p-4">
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <MemberAvatar name={entry.name} />
+          <MemberAvatar name={entry.name} size="sm" />
           <div className="min-w-0">
             <span className="block break-words text-sm font-semibold text-white">{entry.name}</span>
             <span className="mt-0.5 block text-[11px] text-violet-200/80">{entry.categoryLabel}</span>
@@ -206,7 +206,7 @@ function MobileHistoryCard({
       </div>
       <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
         <span>{entry.date}</span>
-        <span className="tabular-nums">{entry.time}</span>
+        <span className="tabular-nums">{formatFinanceTime(entry.time)}</span>
       </div>
       {entry.note && (
         <p className="mt-3 break-words border-t border-white/10 pt-3 text-xs leading-5 text-gray-300">
@@ -312,7 +312,7 @@ function FragmentRows({
         <td className="px-3 py-4 tabular-nums font-medium">{formatTaka(entry.amount)}</td>
         <td className="px-3 py-4 text-gray-300">{entry.categoryLabel}</td>
         <td className="px-3 py-4 text-gray-400">{entry.date}</td>
-        <td className="px-3 py-4 tabular-nums text-gray-400">{entry.time}</td>
+        <td className="px-3 py-4 tabular-nums text-gray-400">{formatFinanceTime(entry.time)}</td>
         <td className="max-w-56 whitespace-pre-wrap px-3 py-4 text-gray-400">
           {entry.note || "—"}
         </td>
@@ -624,34 +624,34 @@ export default function MoneyPage() {
   }
 
   return (
-    <main className="min-h-screen text-white">
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 lg:px-8 lg:py-10">
-        <header className="portal-card flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+    <main className="money-tracker min-h-screen text-white">
+      <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:space-y-8 sm:px-6 lg:px-8 lg:py-10">
+        <header className="portal-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between sm:rounded-3xl sm:p-6">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200">
               House Finances
             </span>
-            <h1 className="mt-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:mt-2.5 sm:text-4xl">
               Money Manager<span className="text-violet-400">.</span>
             </h1>
             <p className="mt-1.5 text-sm text-gray-400">
               House Rent, Bazar contributions, and Backup Fund.
             </p>
           </div>
-          <p className="max-w-xs text-xs leading-5 text-gray-400 sm:text-right">
+          <p className="hidden max-w-xs text-xs leading-5 text-gray-400 sm:block sm:text-right">
             Financial records sync through Supabase. Admin controls follow the selected profile only; this selector does not verify identity.
           </p>
         </header>
 
         {/* Quick Jump Pills for Mobile & Desktop */}
         <nav aria-label="Finance sections" className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3">
-          <a href="#house-rent-heading" className="portal-card-subtle rounded-2xl px-3 py-2.5 text-center text-xs font-semibold text-gray-200 transition hover:border-violet-400/40 hover:text-white active:scale-95 sm:px-4">
+          <a href="#house-rent-heading" className="portal-card-subtle rounded-xl px-2 py-2 text-center text-[11px] font-semibold text-gray-200 transition hover:border-violet-400/40 hover:text-white active:scale-95 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs">
             House Rent
           </a>
-          <a href="#bazar-heading" className="portal-card-subtle rounded-2xl px-3 py-2.5 text-center text-xs font-semibold text-gray-200 transition hover:border-cyan-400/40 hover:text-white active:scale-95 sm:px-4">
+          <a href="#bazar-heading" className="portal-card-subtle rounded-xl px-2 py-2 text-center text-[11px] font-semibold text-gray-200 transition hover:border-cyan-400/40 hover:text-white active:scale-95 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs">
             Bazar
           </a>
-          <a href="#backup-heading" className="portal-card-subtle rounded-2xl px-3 py-2.5 text-center text-xs font-semibold text-gray-200 transition hover:border-emerald-400/40 hover:text-white active:scale-95 sm:px-4">
+          <a href="#backup-heading" className="portal-card-subtle rounded-xl px-2 py-2 text-center text-[11px] font-semibold text-gray-200 transition hover:border-emerald-400/40 hover:text-white active:scale-95 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs">
             Backup Fund
           </a>
         </nav>
@@ -668,11 +668,11 @@ export default function MoneyPage() {
         {/* HOUSE RENT */}
         <section
           aria-labelledby="house-rent-heading"
-          className="portal-card scroll-mt-28 rounded-3xl p-5 sm:p-6"
+          className="portal-card scroll-mt-24 rounded-2xl p-4 sm:scroll-mt-28 sm:rounded-3xl sm:p-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 id="house-rent-heading" className="text-xl font-bold tracking-tight">HOUSE RENT</h2>
+              <h2 id="house-rent-heading" className="text-lg font-bold tracking-tight sm:text-xl">HOUSE RENT</h2>
               <p className="mt-1 text-sm text-gray-400">Monthly target: {formatTaka(houseRentTarget)} · {rentMonthKey ? formatMonthKey(rentMonthKey) : "Loading month"}</p>
             </div>
             <div className="flex items-center gap-2">
@@ -682,7 +682,7 @@ export default function MoneyPage() {
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3">
             <Metric label={`${rentMonthKey ? formatMonthKey(rentMonthKey) : "Monthly"} collected`} value={formatTaka(rentCollected)} />
             <Metric label="Paid to landlord" value={formatTaka(rentPaid)} />
             <Metric label="Remaining to reach target" value={formatTaka(rentUnpaid)} />
@@ -717,17 +717,17 @@ export default function MoneyPage() {
             </span>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3">
             {rentMembers.map((member) => {
               const total = rentContributions
                 .filter((entry) => entry.name === member)
                 .reduce((sum, entry) => sum + entry.amount, 0);
               return (
-                <div key={member} className="portal-card-subtle flex items-center gap-3 rounded-2xl p-3.5">
-                  <MemberAvatar name={member} />
+                <div key={member} className="portal-card-subtle flex min-w-0 items-center gap-2 rounded-xl p-2 sm:gap-3 sm:rounded-2xl sm:p-3.5">
+                  <MemberAvatar name={member} size="sm" />
                   <div>
-                    <p className="text-xs text-gray-400">{member}</p>
-                    <p className="font-semibold tabular-nums">{formatTaka(total)}</p>
+                    <p className="truncate text-[10px] text-gray-400 sm:text-xs">{member}</p>
+                    <p className="text-xs font-semibold tabular-nums sm:text-sm">{formatTaka(total)}</p>
                   </div>
                 </div>
               );
@@ -739,13 +739,13 @@ export default function MoneyPage() {
               type="button"
               aria-expanded={showRentForm}
               aria-controls="rent-contribution-form"
-              className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:from-violet-400 hover:to-indigo-400 active:scale-[0.98] sm:w-auto"
+              className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:from-violet-400 hover:to-indigo-400 active:scale-[0.98] sm:w-auto sm:px-5 sm:py-3"
               onClick={() => setShowRentForm((show) => !show)}
             >
               {showRentForm ? "Close Contribution Form" : "Add Rent Contribution"}
             </button>
             {showRentForm && (
-              <form id="rent-contribution-form" className="rent-contribution-form mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addRentContribution}>
+              <form id="rent-contribution-form" className="rent-contribution-form mt-4 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={addRentContribution}>
                 <label className="text-sm text-gray-300">
                   Contributor
                   <select
@@ -766,7 +766,7 @@ export default function MoneyPage() {
                 </label>
                 <AmountInput label="Amount (BDT)" value={rentAmount} onChange={setRentAmount} />
                 <TextInput label="Note (optional)" value={rentNote} onChange={setRentNote} />
-                <button className="rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">
+                <button className="col-span-2 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-semibold hover:bg-violet-400 sm:justify-self-start sm:px-5 sm:py-3">
                   Add rent contribution
                 </button>
               </form>
@@ -774,10 +774,10 @@ export default function MoneyPage() {
           </div>
 
           {isAdmin && (
-            <div className="mt-6 rounded-2xl border border-violet-400/25 bg-violet-500/[0.06] p-4 sm:p-5">
-              <h3 className="font-semibold text-violet-200">Admin controls - Niloy</h3>
-              <p className="mt-1 text-xs text-gray-400">Admin controls are shown for the Niloy profile. This local selector is not secure authorization.</p>
-              <form className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={payLandlord}>
+            <details className="money-disclosure mt-4 rounded-xl border border-violet-400/25 bg-violet-500/[0.06] p-3 sm:mt-6 sm:rounded-2xl sm:p-5">
+              <summary className="cursor-pointer text-sm font-semibold text-violet-200">Admin controls · Niloy</summary>
+              <p className="mt-2 text-xs text-gray-400">Admin controls are shown for the Niloy profile. This local selector is not secure authorization.</p>
+              <form className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={payLandlord}>
                 <AmountInput
                   label="Landlord payment amount (BDT)"
                   value={landlordPaymentAmount}
@@ -785,7 +785,7 @@ export default function MoneyPage() {
                   max={Math.max(houseRentTarget - rentPaid, 0)}
                 />
                 <TextInput label="Note (optional)" value={landlordPaymentNote} onChange={setLandlordPaymentNote} />
-                <button className="rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold hover:bg-violet-400 sm:col-span-2 sm:justify-self-start">
+                <button className="col-span-2 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-semibold hover:bg-violet-400 sm:justify-self-start sm:px-5 sm:py-3">
                   Record landlord payment
                 </button>
               </form>
@@ -797,38 +797,42 @@ export default function MoneyPage() {
               >
                 Reset Rent Records
               </button>
-            </div>
+            </details>
           )}
 
-          <div className="mt-7 border-t border-white/10 pt-5">
-            <h3 className="font-semibold">House Rent History</h3>
-            <HistoryTable
-              entries={historyFor("House Rent")}
-              isAdmin={isAdmin}
-              editing={editing}
-              onEdit={beginEdit}
-              onDelete={deleteEntry}
-              onEditChange={onEditChange}
-              onSave={saveEdit}
-              onCancel={() => setEditing(null)}
-            />
-          </div>
+          <details className="money-disclosure mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:mt-7 sm:rounded-2xl sm:p-4">
+            <summary className="cursor-pointer text-sm font-semibold">House Rent History</summary>
+            <div className="mt-3">
+              <HistoryTable
+                entries={historyFor("House Rent")}
+                isAdmin={isAdmin}
+                editing={editing}
+                onEdit={beginEdit}
+                onDelete={deleteEntry}
+                onEditChange={onEditChange}
+                onSave={saveEdit}
+                onCancel={() => setEditing(null)}
+              />
+            </div>
+          </details>
         </section>
 
         {/* BAZAR */}
-        <section aria-labelledby="bazar-heading" className="portal-card scroll-mt-28 rounded-3xl p-5 sm:p-6">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <section aria-labelledby="bazar-heading" className="portal-card scroll-mt-24 rounded-2xl p-4 sm:scroll-mt-28 sm:rounded-3xl sm:p-6">
+          <div className="flex flex-row items-start justify-between gap-2 sm:gap-4">
             <div>
-              <h2 id="bazar-heading" className="text-xl font-bold tracking-tight">BAZAR</h2>
-              <p className="mt-1 text-sm text-gray-400">Contributions from family members, including Boro Mama; no fixed target.</p>
+              <h2 id="bazar-heading" className="text-lg font-bold tracking-tight sm:text-xl">BAZAR</h2>
+              <p className="mt-1 max-w-xs text-xs text-gray-400 sm:text-sm">Contributions from family members, including Boro Mama; no fixed target.</p>
             </div>
-            <StatusBadge {...bazarStatus} />
+            <div className="shrink-0"><StatusBadge {...bazarStatus} /></div>
           </div>
-          <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBazarContribution}>
+          <details className="money-disclosure mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
+            <summary className="cursor-pointer text-sm font-semibold">Add Bazar contribution</summary>
+          <form className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={addBazarContribution}>
             <div>
               <label htmlFor="bazar-contributor" className="text-sm text-gray-300">Contributor</label>
               <div className="mt-1.5 flex items-center gap-2">
-                <MemberAvatar name={bazarName === customNameOption ? customBazarName || "Family member" : bazarName} />
+                <MemberAvatar name={bazarName === customNameOption ? customBazarName || "Family member" : bazarName} size="sm" />
                 <select
                   id="bazar-contributor"
                   className="min-w-0 flex-1 rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white"
@@ -849,46 +853,51 @@ export default function MoneyPage() {
             )}
             <AmountInput label="Amount (BDT)" value={bazarAmount} onChange={setBazarAmount} />
             <TextInput label="Note (optional)" value={bazarNote} onChange={setBazarNote} />
-            <button className="rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:col-span-2 sm:justify-self-start">
+            <button className="col-span-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:justify-self-start sm:px-5 sm:py-3">
               Add bazar contribution
             </button>
           </form>
-          <p className="portal-card-subtle mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-gray-300">
+          </details>
+          <p className="portal-card-subtle mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-gray-300 sm:mt-4 sm:px-4 sm:py-2.5 sm:text-sm">
             This month&apos;s total: <span className="font-bold tabular-nums text-white">{formatTaka(bazarThisMonthTotal)}</span>
           </p>
-          <div className="mt-7 border-t border-white/10 pt-5">
-            <h3 className="font-semibold">Bazar History</h3>
-            <HistoryTable
-              entries={historyFor("Bazar")}
-              isAdmin={isAdmin}
-              editing={editing}
-              onEdit={beginEdit}
-              onDelete={deleteEntry}
-              onEditChange={onEditChange}
-              onSave={saveEdit}
-              onCancel={() => setEditing(null)}
-            />
-          </div>
+          <details className="money-disclosure mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:mt-7 sm:rounded-2xl sm:p-4">
+            <summary className="cursor-pointer text-sm font-semibold">Bazar History</summary>
+            <div className="mt-3">
+              <HistoryTable
+                entries={historyFor("Bazar")}
+                isAdmin={isAdmin}
+                editing={editing}
+                onEdit={beginEdit}
+                onDelete={deleteEntry}
+                onEditChange={onEditChange}
+                onSave={saveEdit}
+                onCancel={() => setEditing(null)}
+              />
+            </div>
+          </details>
         </section>
 
         {/* BACKUP FUND */}
-        <section aria-labelledby="backup-heading" className="portal-card scroll-mt-28 rounded-3xl p-5 sm:p-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <section aria-labelledby="backup-heading" className="portal-card scroll-mt-24 rounded-2xl p-4 sm:scroll-mt-28 sm:rounded-3xl sm:p-6">
+          <div className="flex flex-row items-start justify-between gap-2 sm:gap-4">
             <div>
-              <h2 id="backup-heading" className="text-xl font-bold tracking-tight">BACKUP FUND</h2>
+              <h2 id="backup-heading" className="text-lg font-bold tracking-tight sm:text-xl">BACKUP FUND</h2>
               <p className="mt-1 text-sm text-gray-400">Savings target: {formatTaka(backupFundTarget)}</p>
               <label htmlFor="backup-month" className="sr-only">Backup month</label>
               <input id="backup-month" type="month" value={backupMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setBackupMonthKey(event.target.value)} className="mt-3 rounded-xl border border-white/10 bg-[#070a13] px-3 py-2 text-sm text-white" />
             </div>
-            <div className="portal-card-subtle rounded-2xl p-4 sm:min-w-56">
+            <div className="portal-card-subtle min-w-0 rounded-xl p-2.5 sm:min-w-56 sm:rounded-2xl sm:p-4">
               <p className="text-xs uppercase tracking-wider text-gray-400">Available balance</p>
-              <p className="mt-1 text-2xl font-bold tabular-nums">{formatTaka(backupBalance)}</p>
-              <div className="mt-2">
+              <p className="mt-1 text-lg font-bold tabular-nums sm:text-2xl">{formatTaka(backupBalance)}</p>
+              <div className="mt-1 sm:mt-2">
                 <StatusBadge {...backupStatus} />
               </div>
             </div>
           </div>
-          <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={addBackupContribution}>
+          <details className="money-disclosure mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
+            <summary className="cursor-pointer text-sm font-semibold">Add to Backup Fund</summary>
+          <form className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={addBackupContribution}>
             <label className="text-sm text-gray-300">
               Contributor
               <select
@@ -909,11 +918,12 @@ export default function MoneyPage() {
             )}
             <AmountInput label="Add amount (BDT)" value={backupAmount} onChange={setBackupAmount} />
             <TextInput label="Note (optional)" value={backupNote} onChange={setBackupNote} />
-            <button className="rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:col-span-2 sm:justify-self-start">
+            <button className="col-span-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:justify-self-start sm:px-5 sm:py-3">
               Add to Backup Fund
             </button>
           </form>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          </details>
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-4 sm:gap-3">
             <Metric label="Total saved" value={formatTaka(backupBalance)} />
             <Metric label={`${backupMonthKey ? formatMonthKey(backupMonthKey) : "Monthly"} deposited`} value={formatTaka(backupMonthDeposits)} />
             <Metric label="Remaining target" value={formatTaka(backupSummary.remaining)} />
@@ -940,9 +950,9 @@ export default function MoneyPage() {
             </div>
           </div>
           {isAdmin && (
-            <div className="mt-5 rounded-2xl border border-violet-400/25 bg-violet-500/[0.06] p-4 sm:p-5">
-              <h3 className="font-semibold text-violet-200">Admin controls - Niloy</h3>
-              <p className="mt-1 text-sm text-gray-400">
+            <details className="money-disclosure mt-4 rounded-xl border border-violet-400/25 bg-violet-500/[0.06] p-3 sm:mt-5 sm:rounded-2xl sm:p-5">
+              <summary className="cursor-pointer text-sm font-semibold text-violet-200">Admin controls · Niloy</summary>
+              <p className="mt-2 text-sm text-gray-400">
                 This records the available balance as used and starts a new savings cycle at zero. Previous deposits remain in History.
               </p>
               <button
@@ -953,21 +963,23 @@ export default function MoneyPage() {
               >
                 Backup Used - {formatTaka(backupBalance)}
               </button>
-            </div>
+            </details>
           )}
-          <div className="mt-7 border-t border-white/10 pt-5">
-            <h3 className="font-semibold">Backup History</h3>
-            <HistoryTable
-              entries={historyFor("Backup Fund")}
-              isAdmin={isAdmin}
-              editing={editing}
-              onEdit={beginEdit}
-              onDelete={deleteEntry}
-              onEditChange={onEditChange}
-              onSave={saveEdit}
-              onCancel={() => setEditing(null)}
-            />
-          </div>
+          <details className="money-disclosure mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:mt-7 sm:rounded-2xl sm:p-4">
+            <summary className="cursor-pointer text-sm font-semibold">Backup History</summary>
+            <div className="mt-3">
+              <HistoryTable
+                entries={historyFor("Backup Fund")}
+                isAdmin={isAdmin}
+                editing={editing}
+                onEdit={beginEdit}
+                onDelete={deleteEntry}
+                onEditChange={onEditChange}
+                onSave={saveEdit}
+                onCancel={() => setEditing(null)}
+              />
+            </div>
+          </details>
         </section>
       </div>
     </main>
@@ -976,9 +988,9 @@ export default function MoneyPage() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="portal-card-subtle rounded-2xl p-4">
-      <p className="text-xs uppercase tracking-wider text-gray-400">{label}</p>
-      <p className="mt-1 text-lg font-bold tabular-nums">{value}</p>
+    <div className="portal-card-subtle min-w-0 rounded-xl p-2.5 sm:rounded-2xl sm:p-4">
+      <p className="line-clamp-2 text-[10px] font-medium uppercase leading-tight tracking-wide text-gray-400 sm:text-xs sm:tracking-wider">{label}</p>
+      <p className="mt-1 truncate text-sm font-bold tabular-nums sm:text-lg">{value}</p>
     </div>
   );
 }

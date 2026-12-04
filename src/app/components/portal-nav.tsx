@@ -46,13 +46,24 @@ export const portalNavItems: PortalNavItem[] = [
   },
   {
     name: "Notice Board",
-    shortName: "Notices",
+    shortName: "Notice",
     href: "/chat",
     description: "Shared family notice board",
     icon: (className = "h-4 w-4") => (
       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
         <rect x="4" y="3.5" width="12" height="13.5" rx="2" stroke="currentColor" strokeWidth="1.5" />
         <path d="M7.5 2.5h5M7 8h6M7 11.25h6M7 14.5h3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    name: "Developer",
+    shortName: "Dev",
+    href: "/developer",
+    description: "Built by Hasibul Haque Niloy",
+    icon: (className = "h-4 w-4") => (
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
+        <path d="M7 6.5 3.25 10 7 13.5M13 6.5l3.75 3.5L13 13.5M11 4.5l-2 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },
@@ -65,17 +76,6 @@ export const portalNavItems: PortalNavItem[] = [
       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
         <path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.05 5.05l1.4 1.4M13.55 13.55l1.4 1.4M14.95 5.05l-1.4 1.4M6.45 13.55l-1.4 1.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-    ),
-  },
-  {
-    name: "Developer",
-    shortName: "Dev",
-    href: "/developer",
-    description: "Built by Hasibul Haque Niloy",
-    icon: (className = "h-4 w-4") => (
-      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
-        <path d="M7 6.5 3.25 10 7 13.5M13 6.5l3.75 3.5L13 13.5M11 4.5l-2 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },

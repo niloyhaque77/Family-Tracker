@@ -76,6 +76,29 @@ button:disabled {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
+.money-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.money-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.money-disclosure > summary::after {
+  content: "+";
+  color: #a78bfa;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.money-disclosure[open] > summary::after {
+  content: "−";
+}
+
 /* Welcome Screen */
 .welcome-screen {
   cursor: pointer;
@@ -262,6 +285,56 @@ main :is(input, select, textarea):focus {
   scrollbar-color: rgba(167, 139, 250, 0.35) transparent;
 }
 
+.family-tree-phone-intro {
+  animation: family-tree-phone-intro 12s ease-in-out both;
+  transform-origin: top left;
+}
+
+@keyframes family-tree-phone-intro {
+  0%,
+  4% {
+    transform: translateX(0) scale(1);
+  }
+  45% {
+    transform: translateX(-44%) scale(1);
+  }
+  70% {
+    transform: translateX(0) scale(1);
+  }
+  84% {
+    transform: translateX(0) scale(0.45);
+  }
+  100% {
+    transform: translateX(0) scale(1);
+  }
+}
+
+.money-tracker-cta {
+  animation: money-tracker-cta-glow 2.4s ease-in-out infinite;
+}
+
+.money-tracker-cta:active {
+  animation: none;
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.48), inset 0 0 12px rgba(34, 211, 238, 0.16);
+}
+
+@keyframes money-tracker-cta-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(34, 211, 238, 0.2), 0 0 18px rgba(34, 211, 238, 0.1), inset 0 0 6px rgba(34, 211, 238, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.48), 0 0 32px rgba(34, 211, 238, 0.26), inset 0 0 10px rgba(34, 211, 238, 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .family-tree-phone-intro,
+  .money-tracker-cta {
+    animation: none;
+  }
+}
+
 .family-tree-line-active {
   stroke-dasharray: 7 5;
   animation: family-tree-flow 1.4s linear infinite;
@@ -300,14 +373,50 @@ main :is(input, select, textarea):focus {
 
   .site-header-inner {
     width: calc(100% - 0.75rem);
-    margin-block: 0.35rem;
+    margin-block: 0.25rem;
     border-radius: 1.15rem;
-    padding: 0.55rem 0.65rem;
+    padding: 0.4rem 0.55rem;
   }
 
   main[class*="min-h-screen"] {
-    padding-top: 0.85rem;
-    padding-bottom: 1.5rem;
+    padding-top: 0.55rem;
+    padding-bottom: 1rem;
+  }
+
+  main[class*="space-y-"] > * + *,
+  main > div[class*="space-y-"] > * + * {
+    margin-block-start: 0.75rem !important;
+  }
+
+  main .portal-card.p-5,
+  main .portal-card.p-6 {
+    padding: 1rem !important;
+  }
+
+  main .portal-card.p-4 {
+    padding: 0.75rem !important;
+  }
+
+  main .mt-7,
+  main .mt-6 {
+    margin-top: 0.85rem !important;
+  }
+
+  main .mt-5 {
+    margin-top: 0.75rem !important;
+  }
+
+  main .mt-4 {
+    margin-top: 0.65rem !important;
+  }
+
+  main .gap-6 {
+    gap: 1rem !important;
+  }
+
+  main .gap-5,
+  main .gap-4 {
+    gap: 0.75rem !important;
   }
 
   main form button[type="submit"],
@@ -319,7 +428,10 @@ main :is(input, select, textarea):focus {
   main input,
   main select,
   main textarea {
+    min-height: 2.55rem;
     font-size: max(16px, 1em);
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
   }
 
   main textarea[rows="6"] {
@@ -329,6 +441,72 @@ main :is(input, select, textarea):focus {
   .mishapu-message {
     max-width: 100%;
     border-radius: 1rem;
+    line-height: 1.4;
+  }
+
+  .money-tracker > div {
+    padding: 0.75rem 0.75rem 1rem;
+  }
+
+  .money-tracker > div > * + * {
+    margin-top: 0.85rem !important;
+  }
+
+  .money-tracker .portal-card,
+  .money-tracker .portal-card-subtle {
+    border-radius: 1rem;
+  }
+
+  .money-tracker .p-5,
+  .money-tracker .p-6 {
+    padding: 0.85rem !important;
+  }
+
+  .money-tracker .p-4 {
+    padding: 0.7rem !important;
+  }
+
+  .money-tracker .mt-7,
+  .money-tracker .mt-6,
+  .money-tracker .mt-5 {
+    margin-top: 0.9rem !important;
+  }
+
+  .money-tracker .mt-4 {
+    margin-top: 0.75rem !important;
+  }
+
+  .money-tracker .mt-3 {
+    margin-top: 0.6rem !important;
+  }
+
+  .money-tracker .gap-4 {
+    gap: 0.75rem !important;
+  }
+
+  .money-tracker .gap-3 {
+    gap: 0.6rem !important;
+  }
+
+  .money-tracker .transaction-card {
+    padding: 0.7rem !important;
+  }
+
+  .money-tracker input,
+  .money-tracker select,
+  .money-tracker textarea {
+    min-height: 2.65rem;
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+  }
+
+  .money-tracker form button {
+    min-height: 2.75rem;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .money-tracker .portal-card-subtle {
     line-height: 1.4;
   }
 }

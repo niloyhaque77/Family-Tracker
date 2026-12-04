@@ -38,7 +38,7 @@ export default function SiteHeader() {
           <ProfilePicker profile={profile} onSwitch={switchMember} switchLabel="Switch" className="flex lg:hidden" />
         </div>
 
-        <div className="min-w-0 flex-1 lg:flex lg:justify-center">
+        <div className="hidden min-w-0 flex-1 lg:flex lg:justify-center">
           <Navigation />
         </div>
 

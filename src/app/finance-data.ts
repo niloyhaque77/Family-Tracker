@@ -2,6 +2,15 @@ export const houseRentTarget = 44_000;
 export const backupFundTarget = 44_000;
 export const financeStorageKey = "family-portal-financial-records-v1";
 
+export function formatFinanceTime(value: string) {
+  const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(value.trim());
+  if (!match) return value;
+  const hour = Number(match[1]);
+  if (hour > 23) return value;
+  const suffix = hour < 12 ? "AM" : "PM";
+  return `${hour % 12 || 12}:${match[2]} ${suffix}`;
+}
+
 export type FinanceCategory = "House Rent" | "Landlord Payment" | "Bazar" | "Backup Fund" | "Admin";
 export type FinanceKind =
   | "rent-contribution"
