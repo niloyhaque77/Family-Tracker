@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 type MemberId =
   | "boromama"
@@ -263,7 +263,7 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
       if (!entry.isIntersecting || introPlayedRef.current) return;
       introPlayedRef.current = true;
       setIntroActive(true);
-      timer = window.setTimeout(() => setIntroActive(false), 12_000);
+      timer = window.setTimeout(() => setIntroActive(false), 14_000);
       observer.disconnect();
     }, { threshold: 0.15 });
     observer.observe(viewport);
@@ -296,6 +296,9 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
     metrics && isMobileViewport && !zoomed
       ? Math.min(1, metrics.width / MOBILE_TREE_BASE_WIDTH)
       : 1;
+  const introFitScale = metrics
+    ? Math.min(1, metrics.width / MOBILE_TREE_BASE_WIDTH)
+    : 0.5;
   const scaledHeight =
     metrics && isMobileViewport && !zoomed ? Math.ceil(metrics.height * fitScale) : undefined;
 
@@ -463,7 +466,8 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
                     width: `${MOBILE_TREE_BASE_WIDTH}px`,
                     transform: zoomed ? "none" : `scale(${fitScale})`,
                     transformOrigin: "top left",
-                  }
+                    "--tree-fit-scale": introFitScale,
+                  } as CSSProperties
                 : undefined
             }
             className={`mx-auto w-full max-w-[1140px] pt-1 transition-transform duration-200 lg:w-full ${introActive ? "family-tree-phone-intro" : ""}`}

@@ -187,9 +187,11 @@ export default function DeveloperPortfolio({
             <Link
               href="/dashboard"
               aria-label="Back to FamilyPort"
-              className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/[0.04] text-sm font-bold text-white transition hover:border-violet-400/50 hover:bg-violet-500/15"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-violet-300/30 bg-violet-500/10 text-violet-100 transition hover:border-violet-300/65 hover:bg-violet-500/20"
             >
-              N<span className="text-violet-400">.</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+                <path d="M6 18V6l12 12V6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </Link>
             <div>
               <p className="text-xs font-semibold tracking-wide text-gray-200">Portfolio · 2026</p>

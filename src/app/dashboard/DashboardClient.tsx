@@ -135,7 +135,7 @@ export default function DashboardClient({
             <h2 className="text-sm font-semibold text-white">Money Tracker</h2>
             <Link
               href="/money"
-              className="money-tracker-cta group inline-flex min-h-9 items-center gap-1.5 rounded-full border border-cyan-300/40 bg-cyan-400/15 px-3 text-xs font-semibold text-cyan-50 transition duration-150 hover:border-cyan-200/70 hover:bg-cyan-300/20 active:scale-95 active:bg-cyan-300/25"
+              className="money-tracker-cta group inline-flex min-h-9 items-center gap-1.5 rounded-full border border-orange-300/60 bg-orange-400/20 px-3 text-xs font-semibold text-orange-100 transition duration-150 hover:border-orange-200 hover:bg-orange-300/25 active:scale-95 active:bg-orange-300/30"
             >
               Open Money Tracker
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>

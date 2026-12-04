@@ -286,24 +286,22 @@ main :is(input, select, textarea):focus {
 }
 
 .family-tree-phone-intro {
-  animation: family-tree-phone-intro 12s ease-in-out both;
+  animation: family-tree-phone-intro 14s ease-in-out both;
   transform-origin: top left;
 }
 
 @keyframes family-tree-phone-intro {
   0%,
-  4% {
+  3% {
+    transform: translateX(0) scale(var(--tree-fit-scale, 0.5));
+  }
+  35% {
     transform: translateX(0) scale(1);
   }
-  45% {
+  72% {
     transform: translateX(-44%) scale(1);
   }
-  70% {
-    transform: translateX(0) scale(1);
-  }
-  84% {
-    transform: translateX(0) scale(0.45);
-  }
+  90%,
   100% {
     transform: translateX(0) scale(1);
   }
@@ -315,16 +313,16 @@ main :is(input, select, textarea):focus {
 
 .money-tracker-cta:active {
   animation: none;
-  box-shadow: 0 0 24px rgba(34, 211, 238, 0.48), inset 0 0 12px rgba(34, 211, 238, 0.16);
+  box-shadow: 0 0 30px rgba(251, 146, 60, 0.7), inset 0 0 14px rgba(251, 146, 60, 0.22);
 }
 
 @keyframes money-tracker-cta-glow {
   0%,
   100% {
-    box-shadow: 0 0 8px rgba(34, 211, 238, 0.2), 0 0 18px rgba(34, 211, 238, 0.1), inset 0 0 6px rgba(34, 211, 238, 0.08);
+    box-shadow: 0 0 12px rgba(251, 146, 60, 0.36), 0 0 24px rgba(251, 146, 60, 0.2), inset 0 0 8px rgba(251, 146, 60, 0.14);
   }
   50% {
-    box-shadow: 0 0 16px rgba(34, 211, 238, 0.48), 0 0 32px rgba(34, 211, 238, 0.26), inset 0 0 10px rgba(34, 211, 238, 0.16);
+    box-shadow: 0 0 24px rgba(251, 146, 60, 0.72), 0 0 44px rgba(251, 146, 60, 0.42), inset 0 0 14px rgba(251, 146, 60, 0.24);
   }
 }
 
