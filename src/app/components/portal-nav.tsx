@@ -61,7 +61,7 @@ export const adminNavItem: PortalNavItem = {
   name: "Admin",
   shortName: "Admin",
   href: "/admin",
-  description: "Live family activity & recent logins",
+  description: "Profile logins from the last 3 days",
   icon: (className = "h-4 w-4") => (
     <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className={className}>
       <path d="M10 2.75 16 5v4.7c0 3.6-2.45 6.2-6 7.55-3.55-1.35-6-3.95-6-7.55V5l6-2.25Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />

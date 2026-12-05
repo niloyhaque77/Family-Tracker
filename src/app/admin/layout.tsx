@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Private Admin | FamilyPort",
+  title: "Login History | FamilyPort",
   robots: { index: false, follow: false },
 };
 
