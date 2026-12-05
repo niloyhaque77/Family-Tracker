@@ -433,7 +433,7 @@ export default function DeveloperPortfolio({
                 FamilyPort
               </h2>
               <p className="mt-3 text-sm leading-7 text-gray-300">
-                Designed and engineered from the ground up to help our family manage house rent, monthly bazar contributions, backup savings, landlord payment history, shared memories, and feature requests in one unified mobile-first app.
+                Designed and engineered from the ground up to help our family manage house rent, monthly bazar contributions, backup savings, landlord payment history, and shared memories in one unified mobile-first app.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {["Next.js App Router", "Supabase Realtime", "Mobile-First UI", "Tailwind CSS"].map((tag) => (

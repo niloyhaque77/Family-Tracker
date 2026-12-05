@@ -13,8 +13,6 @@ begin
      or to_regclass('public.fp_online_finance_deleted_ids') is not null
      or to_regclass('public.fp_online_rent_payments') is not null
      or to_regclass('public.fp_online_rent_payment_events') is not null
-     or to_regclass('public.fp_online_feature_requests') is not null
-     or to_regclass('public.fp_online_notices') is not null
      or to_regprocedure('public.fp_save_shared_finance_changes(jsonb,text[])') is not null
      or to_regprocedure('public.fp_import_legacy_finance_records(jsonb)') is not null
      or to_regprocedure('public.fp_use_entire_shared_backup_fund(text)') is not null
@@ -253,45 +251,6 @@ create policy fp_online_rent_payments_update on public.fp_online_rent_payments
 create policy fp_online_rent_events_read on public.fp_online_rent_payment_events
   for select to anon, authenticated using (true);
 
-create table public.fp_online_feature_requests (
-  id uuid primary key default gen_random_uuid(),
-  member_name text not null check (length(trim(member_name)) > 0),
-  request_text text not null check (length(trim(request_text)) between 1 and 2000),
-  created_at timestamptz not null default now()
-);
-
-create index fp_online_feature_requests_created_idx
-  on public.fp_online_feature_requests (created_at desc);
-
-alter table public.fp_online_feature_requests enable row level security;
-revoke all on table public.fp_online_feature_requests from public, anon, authenticated;
-grant select, insert on table public.fp_online_feature_requests to anon, authenticated;
-create policy fp_online_feature_requests_read on public.fp_online_feature_requests
-  for select to anon, authenticated using (true);
-create policy fp_online_feature_requests_insert on public.fp_online_feature_requests
-  for insert to anon, authenticated with check (true);
-
-create table if not exists public.fp_online_notices (
-  id uuid primary key default gen_random_uuid(),
-  member_name text not null check (length(trim(member_name)) between 1 and 80),
-  title text not null check (length(trim(title)) between 1 and 120),
-  notice_text text not null check (length(trim(notice_text)) between 1 and 2000),
-  created_at timestamptz not null default now()
-);
-
-create index if not exists fp_online_notices_created_idx
-  on public.fp_online_notices (created_at desc);
-
-alter table public.fp_online_notices enable row level security;
-revoke all on table public.fp_online_notices from public, anon, authenticated;
-grant select, insert on table public.fp_online_notices to anon, authenticated;
-drop policy if exists fp_online_notices_read on public.fp_online_notices;
-create policy fp_online_notices_read on public.fp_online_notices
-  for select to anon, authenticated using (true);
-drop policy if exists fp_online_notices_insert on public.fp_online_notices;
-create policy fp_online_notices_insert on public.fp_online_notices
-  for insert to anon, authenticated with check (true);
-
 do $publication$
 begin
   if not exists (select 1 from pg_catalog.pg_publication where pubname = 'supabase_realtime') then
@@ -306,12 +265,6 @@ begin
     end if;
     if not exists (select 1 from pg_catalog.pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'fp_online_rent_payment_events') then
       execute 'alter publication supabase_realtime add table public.fp_online_rent_payment_events';
-    end if;
-    if not exists (select 1 from pg_catalog.pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'fp_online_feature_requests') then
-      execute 'alter publication supabase_realtime add table public.fp_online_feature_requests';
-    end if;
-    if not exists (select 1 from pg_catalog.pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'fp_online_notices') then
-      execute 'alter publication supabase_realtime add table public.fp_online_notices';
     end if;
   end if;
 end;

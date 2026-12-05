@@ -1,5 +1,5 @@
 -- Restore the pre-email Family Portal sync model.
--- No finance, rent, bazar, notice, or feature-request rows are deleted or changed.
+-- No finance, rent, or bazar rows are deleted or changed.
 -- WARNING: shared online data becomes readable/writable through the public anon key.
 
 begin;
@@ -10,8 +10,6 @@ begin
      or to_regclass('public.fp_online_finance_deleted_ids') is null
      or to_regclass('public.fp_online_rent_payments') is null
      or to_regclass('public.fp_online_rent_payment_events') is null
-     or to_regclass('public.fp_online_feature_requests') is null
-     or to_regclass('public.fp_online_notices') is null
      or to_regprocedure('public.fp_import_legacy_finance_records(jsonb)') is null
      or to_regprocedure('public.fp_save_shared_finance_changes(jsonb,text[])') is null
      or to_regprocedure('public.fp_use_entire_shared_backup_fund(text)') is null then
@@ -78,48 +76,6 @@ drop policy if exists fp_online_rent_events_read on public.fp_online_rent_paymen
 drop policy if exists fp_online_rent_events_member_read on public.fp_online_rent_payment_events;
 create policy fp_online_rent_events_read on public.fp_online_rent_payment_events
   for select to anon, authenticated using (true);
-
--- In-portal feature requests.
-alter table public.fp_online_feature_requests enable row level security;
-revoke all on table public.fp_online_feature_requests from public, anon, authenticated;
-grant select, insert on table public.fp_online_feature_requests to anon, authenticated;
-drop policy if exists fp_online_feature_requests_read on public.fp_online_feature_requests;
-drop policy if exists fp_online_feature_requests_insert on public.fp_online_feature_requests;
-drop policy if exists fp_online_feature_requests_member_read on public.fp_online_feature_requests;
-drop policy if exists fp_online_feature_requests_member_insert on public.fp_online_feature_requests;
-create policy fp_online_feature_requests_read on public.fp_online_feature_requests
-  for select to anon, authenticated using (true);
-create policy fp_online_feature_requests_insert on public.fp_online_feature_requests
-  for insert to anon, authenticated with check (true);
-
--- Family notices; keep Realtime enabled.
-alter table public.fp_online_notices enable row level security;
-revoke all on table public.fp_online_notices from public, anon, authenticated;
-grant select, insert on table public.fp_online_notices to anon, authenticated;
-drop policy if exists fp_online_notices_read on public.fp_online_notices;
-drop policy if exists fp_online_notices_insert on public.fp_online_notices;
-drop policy if exists fp_online_notices_member_read on public.fp_online_notices;
-drop policy if exists fp_online_notices_member_insert on public.fp_online_notices;
-create policy fp_online_notices_read on public.fp_online_notices
-  for select to anon, authenticated using (true);
-create policy fp_online_notices_insert on public.fp_online_notices
-  for insert to anon, authenticated with check (true);
-
-do $publication$
-begin
-  if not exists (select 1 from pg_catalog.pg_publication where pubname = 'supabase_realtime') then
-    execute 'create publication supabase_realtime';
-  end if;
-  if not exists (
-    select 1 from pg_catalog.pg_publication_tables
-    where pubname = 'supabase_realtime'
-      and schemaname = 'public'
-      and tablename = 'fp_online_notices'
-  ) then
-    execute 'alter publication supabase_realtime add table public.fp_online_notices';
-  end if;
-end;
-$publication$;
 
 -- The client syncs through these invoker functions using the public anon role.
 revoke all on function public.fp_import_legacy_finance_records(jsonb) from public;
