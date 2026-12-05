@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import ActivityDashboard from "./ActivityDashboard";
 
 export const instant = false;
@@ -10,7 +11,9 @@ export default function AdminHomePage() {
         <h1 className="mt-2 text-2xl font-bold text-white">Profile login history</h1>
         <p className="mt-2 text-sm text-gray-400">See which profile logged in and when during the last 3 days.</p>
       </header>
-      <ActivityDashboard />
+      <Suspense fallback={<section className="portal-card rounded-3xl p-7 text-sm text-gray-400">Loading login history…</section>}>
+        <ActivityDashboard />
+      </Suspense>
     </main>
   );
 }
