@@ -224,10 +224,10 @@ main svg {
 
 @keyframes section-slide-enter {
   from {
-    transform: translateX(var(--section-slide-from));
+    opacity: 0.72;
   }
   to {
-    transform: translateX(0);
+    opacity: 1;
   }
 }
 
@@ -350,7 +350,7 @@ main :is(input, select, textarea):focus {
 /* Responsive Mobile Polish */
 @media (max-width: 1023px) {
   .section-slide-page--enter {
-    animation: section-slide-enter 260ms cubic-bezier(0.22, 0.72, 0.2, 1) both;
+    animation: section-slide-enter 140ms ease-out both;
   }
 
   .portal-navigation {
