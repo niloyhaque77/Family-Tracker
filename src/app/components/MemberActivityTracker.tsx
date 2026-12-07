@@ -1,66 +1,57 @@
 "use client";
 
-import { useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { createClient } from "../../lib/supabase/client";
+import { useEffect, useRef } from "react";
 import { useMemberAvatars } from "./AvatarProvider";
-
-const activityTable = "fp_member_activity_events";
-const heartbeatMs = 10_000;
 
 export default function MemberActivityTracker() {
   const { currentMember, sessionReady } = useMemberAvatars();
-  const pathname = usePathname();
-  const isAdminRoute = pathname.startsWith("/admin");
+  const lastRecordedMember = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!sessionReady || !currentMember || isAdminRoute) return;
-
-    let supabase: ReturnType<typeof createClient>;
-    try {
-      supabase = createClient();
-    } catch {
+    if (!sessionReady) return;
+    if (!currentMember) {
+      lastRecordedMember.current = null;
       return;
     }
+    if (lastRecordedMember.current === currentMember) return;
 
-    const sessionId = crypto.randomUUID();
-    let stopped = false;
-    const record = (eventType: "login" | "heartbeat" | "logout") => {
-      void supabase.from(activityTable).insert({
-        session_id: sessionId,
-        member_name: currentMember,
-        event_type: eventType,
-        occurred_at: new Date().toISOString(),
-      });
-    };
-
-    const heartbeat = () => {
-      if (stopped || document.visibilityState === "hidden") return;
-      record("heartbeat");
-    };
-
-    const finish = () => {
-      if (stopped) return;
-      stopped = true;
-      record("logout");
-    };
-
-    record("login");
-    heartbeat();
-    const interval = window.setInterval(heartbeat, heartbeatMs);
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") heartbeat();
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("pagehide", finish);
+    // Deferring past the effect setup avoids duplicate visits from Strict Mode's
+    // development-only setup/cleanup cycle.
+    let retryTimer = 0;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      let attempt = 0;
+      const recordLogin = async () => {
+        attempt += 1;
+        try {
+          const response = await fetch("/api/admin/activity", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ member_name: currentMember }),
+          });
+          if (response.ok) {
+            lastRecordedMember.current = currentMember;
+            return;
+          }
+          const result: unknown = await response.json().catch(() => null);
+          const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
+            ? result.error
+            : "Login visit could not be recorded.";
+          if (attempt === 3) console.error(message);
+        } catch {
+          if (attempt === 3) console.error("Login visit could not be recorded. Check the connection.");
+        }
+        if (!cancelled && attempt < 3) retryTimer = window.setTimeout(() => void recordLogin(), attempt * 2_000);
+      };
+      void recordLogin();
+    }, 0);
 
     return () => {
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("pagehide", finish);
-      finish();
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(retryTimer);
     };
-  }, [currentMember, isAdminRoute, sessionReady]);
+  }, [currentMember, sessionReady]);
 
   return null;
 }

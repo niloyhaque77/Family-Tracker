@@ -24,10 +24,10 @@ export default function SharedMemories({ photos }: { photos: MemoryPhoto[] }) {
 
   return (
     <>
-      <section aria-labelledby="memories-heading" className="portal-card rounded-3xl p-5 sm:p-7">
+      <section aria-labelledby="memories-heading" className="portal-card rounded-2xl p-4 sm:p-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">Little moments, kept close</p>
-          <h2 id="memories-heading" className="mt-2 text-2xl font-semibold">Our Memories</h2>
+          <h2 id="memories-heading" className="mt-1.5 text-xl font-semibold">Our Memories</h2>
           <p className="mt-1.5 text-sm text-gray-400">
             Photos from <code>public/memories</code>. The filename becomes each photo&apos;s title.
           </p>
@@ -41,13 +41,13 @@ export default function SharedMemories({ photos }: { photos: MemoryPhoto[] }) {
             </span>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {photos.map((photo) => (
-              <article key={photo.src} className="portal-card-subtle overflow-hidden rounded-2xl p-3">
+              <article key={photo.src} className="portal-card-subtle overflow-hidden rounded-xl p-2">
                 <button
                   type="button"
                   onClick={() => setSelectedPhoto(photo)}
-                  className="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-black/30 text-left focus:outline-none focus:ring-2 focus:ring-violet-300"
+                  className="group relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-black/30 text-left focus:outline-none focus:ring-2 focus:ring-violet-300"
                   aria-label={`Open ${photo.title}`}
                 >
                   <Image
@@ -58,7 +58,7 @@ export default function SharedMemories({ photos }: { photos: MemoryPhoto[] }) {
                     className="object-cover transition duration-500 group-hover:scale-[1.03]"
                   />
                 </button>
-                <h3 className="mt-3 truncate text-sm font-medium text-gray-200">{photo.title}</h3>
+                <h3 className="mt-2 truncate text-xs font-medium text-gray-200 sm:text-sm">{photo.title}</h3>
               </article>
             ))}
           </div>

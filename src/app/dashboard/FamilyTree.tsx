@@ -310,7 +310,7 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
     <section
       id="family-tree"
       aria-labelledby="family-tree-heading"
-      className="portal-card scroll-mt-28 rounded-3xl p-4 sm:p-6 lg:p-7"
+      className="portal-card scroll-mt-28 rounded-2xl p-3 sm:p-5"
     >
       {/* Section Header */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -324,7 +324,7 @@ export default function FamilyTree({ photos = {} }: { photos?: Record<string, st
             </svg>
             Generations &amp; Bonds
           </span>
-          <h2 id="family-tree-heading" className="mt-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 id="family-tree-heading" className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
             Our Family Tree<span className="text-violet-400">.</span>
           </h2>
           <p className="mt-1.5 max-w-2xl text-xs leading-5 text-gray-400 sm:text-sm">

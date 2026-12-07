@@ -25,6 +25,7 @@ create index if not exists fp_member_activity_events_session_idx
 alter table public.fp_member_activity_events enable row level security;
 revoke all on public.fp_member_activity_events from public, anon, authenticated;
 grant insert on public.fp_member_activity_events to anon, authenticated;
+grant insert on public.fp_member_activity_events to service_role;
 
 drop policy if exists fp_member_activity_events_client_insert on public.fp_member_activity_events;
 create policy fp_member_activity_events_client_insert

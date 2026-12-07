@@ -27,8 +27,12 @@ function formatDate(value: Date, options: Intl.DateTimeFormatOptions) {
 export default function ActivityDashboard() {
   const [sessions, setSessions] = useState<ActivitySession[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [currentTime, setCurrentTime] = useState<number | null>(null);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       const response = await fetch("/api/admin/activity", { cache: "no-store" });
       const data: unknown = await response.json();
@@ -41,40 +45,63 @@ export default function ActivityDashboard() {
       }
       setError(null);
       setSessions(Array.isArray(data) ? (data as ActivitySession[]) : []);
+      setLastUpdated(new Date());
+      setCurrentTime(Date.now());
     } catch {
       setError("Login history could not be reached. Check your connection and refresh.");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void load();
+    const initialLoad = window.setTimeout(() => void load(), 0);
     const polling = window.setInterval(() => void load(), 60_000);
-    return () => window.clearInterval(polling);
+    return () => {
+      window.clearTimeout(initialLoad);
+      window.clearInterval(polling);
+    };
   }, [load]);
 
-  const now = Date.now();
-  const start = now - historyWindowMs;
+  const start = (currentTime ?? 0) - historyWindowMs;
   const plotWidth = chartWidth - chartLeft - chartRight;
   const chartHeight = chartTop + familyMembers.length * rowHeight + chartBottom;
   const visibleSessions = sessions.filter((session) => {
     const time = new Date(session.started_at).getTime();
-    return Number.isFinite(time) && time >= start && time <= now;
+    return Number.isFinite(time) && currentTime !== null && time >= start && time <= currentTime;
   });
   const xFor = (time: number) => chartLeft + ((time - start) / historyWindowMs) * plotWidth;
 
   return (
-    <section className="portal-card rounded-3xl p-4 sm:p-7" aria-label="Profile logins during the last three days">
+    <section className="portal-card rounded-3xl p-4 sm:p-6" aria-label="Profile logins during the last three days">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold text-white">Recent profile logins</h2>
+          <p className="mt-1 text-xs text-gray-400">Last 3 days · refreshes every minute</p>
+        </div>
+        <div className="flex items-center gap-3">
+          {lastUpdated && <span className="text-[11px] text-gray-500">Updated {formatDate(lastUpdated, { hour: "numeric", minute: "2-digit" })}</span>}
+          <button type="button" onClick={() => void load()} disabled={loading} className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-gray-200 transition hover:bg-white/10 disabled:opacity-50">
+            {loading ? "Refreshing…" : "Refresh"}
+          </button>
+        </div>
+      </div>
       {error ? (
-        <p role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-sm text-amber-100">{error}</p>
+        <div role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-sm text-amber-100">
+          <p>{error}</p>
+          <p className="mt-1 text-xs text-amber-100/70">Check that the activity setup in <code>supabase/family-portal-activity.sql</code> has been run and the server secret is configured.</p>
+        </div>
+      ) : loading && !lastUpdated ? (
+        <p className="py-8 text-center text-sm text-gray-400">Loading recent logins…</p>
       ) : visibleSessions.length ? (
         <div className="overflow-x-auto">
           <svg
             className="h-auto min-w-[44rem] w-full"
             viewBox={`0 0 ${chartWidth} ${chartHeight}`}
             role="img"
-            aria-label={`${visibleSessions.length} profile logins over the last three days. Rows show profiles; dots mark login times.`}
+            aria-label={`${visibleSessions.length} profile entries over the last three days. Each row shows a profile and its entry count; dots mark entry times.`}
           >
-            <text x={chartLeft} y="15" fill="#9ca3af" fontSize="11">Login time · last 3 days</text>
+            <text x={chartLeft} y="15" fill="#9ca3af" fontSize="11">Profile entries · last 3 days</text>
             {Array.from({ length: 7 }, (_, index) => {
               const time = start + (historyWindowMs * index) / 6;
               const x = xFor(time);
@@ -90,16 +117,17 @@ export default function ActivityDashboard() {
             {familyMembers.map((member, index) => {
               const y = chartTop + index * rowHeight + rowHeight / 2;
               const color = chartColors[index % chartColors.length];
+              const memberSessions = visibleSessions.filter((session) => session.member_name === member);
               return (
                 <g key={member}>
-                  <text x={chartLeft - 14} y={y + 4} fill="#e5e7eb" fontSize="12" textAnchor="end">{member}</text>
+                  <text x={chartLeft - 14} y={y + 4} fill="#e5e7eb" fontSize="12" textAnchor="end">{member} ({memberSessions.length})</text>
                   <line x1={chartLeft} x2={chartWidth - chartRight} y1={y} y2={y} stroke="#ffffff12" />
-                  {visibleSessions.filter((session) => session.member_name === member).map((session) => {
+                  {memberSessions.map((session) => {
                     const loginDate = new Date(session.started_at);
                     const x = xFor(loginDate.getTime());
                     return (
                       <circle key={session.session_id} cx={x} cy={y} r="6" fill={color} stroke="#080b14" strokeWidth="2">
-                        <title>{`${member} logged in ${formatDate(loginDate, { dateStyle: "medium", timeStyle: "short" })}`}</title>
+                        <title>{`${member} entered as this profile ${formatDate(loginDate, { dateStyle: "medium", timeStyle: "short" })}`}</title>
                       </circle>
                     );
                   })}
