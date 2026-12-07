@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.familyport_niloy.twa",
+        "sha256_cert_fingerprints": ["83:A3:D6:D1:A7:EA:2F:9F:BD:1A:E7:E7:25:BA:51:9F:AE:AA:9E:B5:4C:9C:89:42:7C:60:A3:22:B8:00:26:C3"]
+      }
+    }]
