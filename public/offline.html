@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0e1422">
+    <title>FamilyPort · Offline</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: #060810; color: #f4f6fb; font: 16px/1.55 system-ui, sans-serif; }
+      main { width: min(100%, 420px); padding: 30px; border: 1px solid #ffffff1a; border-radius: 24px; background: linear-gradient(145deg, #141c2e, #0e1422); text-align: center; }
+      img { width: 68px; height: 68px; margin-bottom: 12px; }
+      h1 { margin: 0; font-size: 24px; }
+      p { margin: 10px 0 0; color: #aab5c8; }
+      button { margin-top: 22px; padding: 11px 18px; border: 1px solid #a78bfa66; border-radius: 14px; background: #8b5cf633; color: white; font: inherit; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/familyport-icon.svg" alt="">
+      <h1>You’re offline</h1>
+      <p>Reconnect to the internet to open FamilyPort and sync the latest family updates.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

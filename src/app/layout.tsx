@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AvatarProvider } from "./components/AvatarProvider";
@@ -11,6 +11,7 @@ import MobileKeyboardAssist from "./components/MobileKeyboardAssist";
 import SwipeNavigation from "./components/SwipeNavigation";
 import MobileBottomNav from "./components/MobileBottomNav";
 import MemberActivityTracker from "./components/MemberActivityTracker";
+import ServiceWorkerRegistration from "./components/ServiceWorkerRegistration";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,6 +28,10 @@ export const metadata: Metadata = {
   description: "A modern shared space for our family.",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#0e1422",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -37,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AvatarProvider>
           <FinanceProvider>
             <RentPaymentProvider>
+              <ServiceWorkerRegistration />
               <MobileKeyboardAssist />
               <MemberActivityTracker />
               <SiteHeader />
