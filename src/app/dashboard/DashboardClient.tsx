@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { portalNavItems } from "../components/portal-nav";
 import { useEffect, useState } from "react";
 import { useFinanceRecords } from "../components/FinanceProvider";
 import { activeRecords, calculateHouseRent } from "../finance-data";
@@ -65,27 +66,11 @@ export default function DashboardClient({
 
   return (
     <main className="min-h-screen text-white">
-      <section className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 lg:px-8 lg:py-7">
-        {/* Hero Header */}
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-300">
-              A Shared Place For Us
-            </p>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-              Our Family Workshop<span className="text-violet-400">.</span>
-            </h1>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="portal-card-subtle inline-flex items-center gap-2 rounded-2xl px-3 py-2 text-xs text-gray-200 sm:text-sm">
-              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4 text-cyan-300">
-                <path d="M16 8.2c0 4.2-6 9.1-6 9.1S4 12.4 4 8.2a6 6 0 1 1 12 0Z" stroke="currentColor" strokeWidth="1.5" />
-                <circle cx="10" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-              <span>
-                <span className="text-gray-400">Uttara Sector 12</span>
-              </span>
-            </div>
+      <section className="mx-auto max-w-6xl max-w-2xl space-y-3 px-3 py-3 lg:max-w-4xl">
+        <header>
+          <h1 className="text-lg font-bold">Our Family Workshop<span className="text-violet-400">.</span></h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-400">
+            <span>Uttara Sector 12</span>
             <DhakaClock />
           </div>
         </header>
@@ -131,34 +116,32 @@ export default function DashboardClient({
           </div>
         </section>
 
-        {/* Compact money summary */}
-        <section className="portal-card rounded-2xl px-3.5 py-3 sm:px-4" aria-label="This month's money summary">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold text-white">This month&apos;s summary</h2>
-              <p className="mt-0.5 text-[10px] text-gray-400 sm:text-xs">House rent collected and Bazar contributions</p>
+        <section className="portal-card grid grid-cols-3 gap-2 rounded-xl p-3 text-center" aria-label="This month's money summary">
+          {[
+            ["Rent collected", formatTaka(rent.collected)],
+            ["Bazar", formatTaka(bazar)],
+            ["Paid to landlord", formatTaka(rent.paidToLandlord)],
+          ].map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <p className="text-[10px] text-gray-400">{label}</p>
+              <p className="break-all text-sm font-bold tabular-nums">{value}</p>
             </div>
-            <Link
-              href="/money"
-              className="money-tracker-cta group inline-flex min-h-9 items-center gap-1.5 rounded-full border border-orange-300/60 bg-orange-400/20 px-3 text-xs font-semibold text-orange-100 transition duration-150 hover:border-orange-200 hover:bg-orange-300/25 active:scale-95 active:bg-orange-300/30"
-            >
-              Open Money Tracker
-              <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {[
-              { label: "House rent this month", value: formatTaka(rent.collected) },
-              { label: "Bazar this month", value: formatTaka(bazar) },
-              { label: "Paid to landlord this month", value: formatTaka(rent.paidToLandlord) },
-            ].map((item) => (
-              <div key={item.label} className="portal-card-subtle min-w-0 rounded-xl px-2.5 py-2">
-                <p className="truncate text-[10px] font-medium text-gray-400 sm:text-xs">{item.label}</p>
-                <p className="mt-0.5 truncate text-xs font-semibold tabular-nums text-white sm:text-sm">{item.value}</p>
-              </div>
-            ))}
-          </div>
+          ))}
         </section>
+
+        <nav aria-label="Shortcuts" className="grid grid-cols-4 gap-2 text-center text-[11px] text-gray-300">
+          {[
+            ["Tracker", "/money", portalNavItems[1].icon("h-5 w-5")],
+            ["Calendar", "/rent-calendar", portalNavItems[2].icon("h-5 w-5")],
+            ["Memories", "#memories-heading", <CameraIcon key="c" className="h-5 w-5" />],
+            ["Family tree", "#family-tree-heading", portalNavItems[0].icon("h-5 w-5")],
+          ].map(([label, href, icon]) => (
+            <Link key={String(label)} href={String(href)} className="flex flex-col items-center gap-1">
+              <span className="portal-card-subtle grid h-11 w-11 place-items-center rounded-full text-violet-200">{icon}</span>
+              {label}
+            </Link>
+          ))}
+        </nav>
 
         <SharedMemories photos={memories} />
 

@@ -669,3 +669,22 @@ main :is(input, select, textarea):focus {
     transform: none !important;
   }
 }
+
+/* Compact tracker */
+main.compact form button[type="submit"], main.compact form button:not([type]) { width: auto; min-height: 2.1rem; padding: .35rem 1rem; font-size: .75rem; justify-self: start; }
+main.compact input, main.compact select { min-height: 2.2rem; padding-top: .3rem !important; padding-bottom: .3rem !important; }
+.compact .add-pill > summary { list-style: none; }
+.compact .add-pill > summary::after { content: none; }
+.compact .add-pill:not([open]) { width: fit-content; border-radius: 999px; background: #8b5cf6; padding: .35rem 1rem; }
+
+@media (max-width: 639px) { html { font-size: 14px; } }
+main.compact form label { font-size: 11px; }
+main.compact input, main.compact select { font-size: 13px; border-radius: .6rem; min-width: 0; max-width: 100%; }
+@supports (-webkit-touch-callout: none) { main.compact input, main.compact select { font-size: 16px; } }
+
+dialog.sheet { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 32rem; max-height: 85dvh; overflow-y: auto; border: 1px solid rgba(255,255,255,.12); border-radius: 1rem 1rem 0 0; background: #0d1220; color: #fff; }
+dialog.sheet::backdrop { background: rgba(0,0,0,.65); }
+dialog.sheet[open] { animation: sheet-up .18s ease-out; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }
+main.compact dialog.sheet form button:not([type]) { justify-self: end; }

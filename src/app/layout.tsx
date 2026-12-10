@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AvatarProvider } from "./components/AvatarProvider";
 import { FinanceProvider } from "./components/FinanceProvider";
@@ -13,7 +13,7 @@ import MobileBottomNav from "./components/MobileBottomNav";
 import MemberActivityTracker from "./components/MemberActivityTracker";
 import ServiceWorkerRegistration from "./components/ServiceWorkerRegistration";
 
-const geistSans = Geist({
+const geistSans = Inter({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
@@ -29,6 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  interactiveWidget: "resizes-content",
   themeColor: "#0e1422",
 };
 

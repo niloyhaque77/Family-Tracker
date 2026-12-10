@@ -24,26 +24,20 @@ export default function SharedMemories({ photos }: { photos: MemoryPhoto[] }) {
 
   return (
     <>
-      <section aria-labelledby="memories-heading" className="portal-card rounded-2xl p-4 sm:p-5">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">Little moments, kept close</p>
-          <h2 id="memories-heading" className="mt-1.5 text-xl font-semibold">Our Memories</h2>
-          <p className="mt-1.5 text-sm text-gray-400">
-            Photos from <code>public/memories</code>. The filename becomes each photo&apos;s title.
-          </p>
-        </div>
+      <section aria-labelledby="memories-heading" className="portal-card rounded-xl p-3">
+        <h2 id="memories-heading" className="scroll-mt-28 text-sm font-semibold">Our Memories</h2>
 
         {photos.length === 0 ? (
-          <div className="mt-5 flex min-h-36 flex-col items-center justify-center rounded-2xl border border-dashed border-cyan-200/20 bg-gradient-to-br from-cyan-400/[0.05] to-violet-400/[0.04] px-5 py-7 text-center text-gray-400">
+          <div className="mt-2 flex flex-col items-center justify-center rounded-2xl border border-dashed border-cyan-200/20 bg-gradient-to-br from-cyan-400/[0.05] to-violet-400/[0.04] px-3 py-3 text-center text-gray-400">
             <span className="font-medium text-gray-200">No memories added yet</span>
             <span className="mt-1 text-xs sm:text-sm">
               Add JPG, PNG, or WEBP photos to <code>public/memories</code>, then redeploy the site.
             </span>
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-2 flex gap-2 overflow-x-auto" data-swipe-ignore style={{ touchAction: "pan-x pan-y" }}>
             {photos.map((photo) => (
-              <article key={photo.src} className="portal-card-subtle overflow-hidden rounded-xl p-2">
+              <article key={photo.src} className="w-28 shrink-0">
                 <button
                   type="button"
                   onClick={() => setSelectedPhoto(photo)}
@@ -58,7 +52,7 @@ export default function SharedMemories({ photos }: { photos: MemoryPhoto[] }) {
                     className="object-cover transition duration-500 group-hover:scale-[1.03]"
                   />
                 </button>
-                <h3 className="mt-2 truncate text-xs font-medium text-gray-200 sm:text-sm">{photo.title}</h3>
+                <h3 className="mt-1 truncate text-[11px] text-gray-300">{photo.title}</h3>
               </article>
             ))}
           </div>

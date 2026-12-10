@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { familyMembers } from "../member-data";
 import MemberAvatar from "../components/MemberAvatar";
 import { useMemberAvatars } from "../components/AvatarProvider";
@@ -150,10 +150,13 @@ function HistoryTable({
           </tbody>
         </table>
       </div>
-      <div className="grid gap-3 lg:hidden">
-        {entries.map((entry) => (
+      <div className="lg:hidden">
+        {[...entries].sort((a, b) => b.monthKey.localeCompare(a.monthKey) || b.createdAt - a.createdAt).map((entry, index, list) => (
+          <div key={entry.id}>
+            {entry.monthKey !== list[index - 1]?.monthKey && (
+              <h3 className="mb-1.5 mt-3 text-xs font-semibold text-gray-400">{formatMonthKey(entry.monthKey)}</h3>
+            )}
           <MobileHistoryCard
-            key={entry.id}
             entry={entry}
             isAdmin={isAdmin}
             editing={editing}
@@ -163,6 +166,7 @@ function HistoryTable({
             onSave={onSave}
             onCancel={onCancel}
           />
+          </div>
         ))}
       </div>
     </div>
@@ -191,47 +195,28 @@ function MobileHistoryCard({
   const isEditing = editing?.id === entry.id;
 
   return (
-    <article className="portal-card-subtle transaction-card min-w-0 rounded-xl p-3 sm:rounded-2xl sm:p-4">
-      <div className="flex min-w-0 items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <MemberAvatar name={entry.name} size="sm" />
-          <div className="min-w-0">
-            <span className="block break-words text-sm font-semibold text-white">{entry.name}</span>
-            <span className="mt-0.5 block text-[11px] text-violet-200/80">{entry.categoryLabel}</span>
-          </div>
+    <article className="min-w-0 border-b border-white/10 py-2">
+      <div className="flex min-w-0 items-start gap-2">
+        <MemberAvatar name={entry.name} size="sm" />
+        <div className="min-w-0 flex-1 break-words text-[11px] leading-4 text-gray-400">
+          <p className="text-sm font-semibold text-white">{entry.name}</p>
+          <p className="text-violet-200/80">{entry.categoryLabel}</p>
+          <p className="tabular-nums">{entry.date} · {formatFinanceTime(entry.time)}</p>
+          {entry.note && <p className="text-gray-300">{entry.note}</p>}
         </div>
-        <span className="shrink-0 rounded-xl bg-white/[0.05] px-2.5 py-1 text-right text-sm font-bold tabular-nums text-white">
-          {formatTaka(entry.amount)}
-        </span>
-      </div>
-      <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
-        <span>{entry.date}</span>
-        <span className="tabular-nums">{formatFinanceTime(entry.time)}</span>
-      </div>
-      {entry.note && (
-        <p className="mt-3 break-words border-t border-white/10 pt-3 text-xs leading-5 text-gray-300">
-          <span className="text-gray-500">Note · </span>
-          {entry.note}
-        </p>
-      )}
-      {isAdmin && !isEditing && entry.kind !== "admin-audit" && (
-        <div className="mt-3 flex gap-2 border-t border-white/10 pt-3">
-          <button
-            type="button"
-            className="min-h-10 flex-1 rounded-xl border border-violet-300/25 bg-violet-500/10 px-4 text-xs font-medium text-violet-200 transition active:scale-95"
-            onClick={() => onEdit(entry)}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className="min-h-10 flex-1 rounded-xl border border-rose-300/25 bg-rose-500/10 px-4 text-xs font-medium text-rose-200 transition active:scale-95"
-            onClick={() => onDelete(entry)}
-          >
-            Delete
-          </button>
+        <div className="shrink-0 text-right">
+          <p className="text-sm font-bold tabular-nums text-white">{formatTaka(entry.amount)}</p>
+          {isAdmin && !isEditing && entry.kind !== "admin-audit" && (
+            <details>
+              <summary aria-label="Entry actions" className="cursor-pointer list-none px-2 py-1 text-lg text-gray-300">⋯</summary>
+              <div className="flex gap-3 text-xs">
+                <button type="button" className="py-2 text-violet-200" onClick={() => onEdit(entry)}>Edit</button>
+                <button type="button" className="py-2 text-rose-200" onClick={() => onDelete(entry)}>Delete</button>
+              </div>
+            </details>
+          )}
         </div>
-      )}
+      </div>
       {isEditing && editing && (
         <form className="mt-4 grid min-w-0 gap-3 border-t border-white/10 pt-4" onSubmit={(event) => onSave(event, entry)}>
           <label className="text-xs text-gray-400">
@@ -303,21 +288,21 @@ function FragmentRows({
   return (
     <>
       <tr className="border-b border-white/5 last:border-0">
-        <td className="px-3 py-4">
+        <td className="px-3 py-2">
           <span className="inline-flex items-center gap-2 font-medium">
             <MemberAvatar name={entry.name} />
             {entry.name}
           </span>
         </td>
-        <td className="px-3 py-4 tabular-nums font-medium">{formatTaka(entry.amount)}</td>
-        <td className="px-3 py-4 text-gray-300">{entry.categoryLabel}</td>
-        <td className="px-3 py-4 text-gray-400">{entry.date}</td>
-        <td className="px-3 py-4 tabular-nums text-gray-400">{formatFinanceTime(entry.time)}</td>
-        <td className="max-w-56 whitespace-pre-wrap px-3 py-4 text-gray-400">
+        <td className="px-3 py-2 tabular-nums font-medium">{formatTaka(entry.amount)}</td>
+        <td className="px-3 py-2 text-gray-300">{entry.categoryLabel}</td>
+        <td className="px-3 py-2 text-gray-400">{entry.date}</td>
+        <td className="px-3 py-2 tabular-nums text-gray-400">{formatFinanceTime(entry.time)}</td>
+        <td className="max-w-56 whitespace-pre-wrap px-3 py-2 text-gray-400">
           {entry.note || "—"}
         </td>
         {isAdmin && (
-          <td className="px-3 py-4">
+          <td className="px-3 py-2">
             {canEdit ? (
               <div className="flex gap-3">
                 <button
@@ -341,7 +326,7 @@ function FragmentRows({
       </tr>
       {isEditing && editing && (
         <tr className="border-b border-white/10">
-          <td colSpan={isAdmin ? 7 : 6} className="px-3 py-4">
+          <td colSpan={isAdmin ? 7 : 6} className="px-3 py-2">
             <form
               className="grid grid-cols-1 gap-3 sm:grid-cols-3"
               onSubmit={(event) => onSave(event, entry)}
@@ -407,7 +392,7 @@ export default function MoneyPage() {
   const [rentName, setRentName] = useState<string>(rentMembers[0]);
   const [rentAmount, setRentAmount] = useState("");
   const [rentNote, setRentNote] = useState("");
-  const [showRentForm, setShowRentForm] = useState(false);
+  const [sheet, setSheet] = useState<"rent" | "bazar" | "backup" | null>(null);
   const [landlordPaymentAmount, setLandlordPaymentAmount] = useState("");
   const [landlordPaymentNote, setLandlordPaymentNote] = useState("");
   const [bazarName, setBazarName] = useState<string>(familyMembers[0]);
@@ -418,6 +403,7 @@ export default function MoneyPage() {
   const [customBackupName, setCustomBackupName] = useState("");
   const [backupAmount, setBackupAmount] = useState("");
   const [backupNote, setBackupNote] = useState("");
+  const [tab, setTab] = useState<"rent" | "bazar" | "backup">("rent");
   const [editing, setEditing] = useState<EditValues | null>(null);
 
   useEffect(() => {
@@ -487,7 +473,7 @@ export default function MoneyPage() {
     if (await appendRecord(entry)) {
       setRentAmount("");
       setRentNote("");
-      setShowRentForm(false);
+      setSheet(null);
     }
   }
 
@@ -519,6 +505,7 @@ export default function MoneyPage() {
     if (await appendRecord(entry)) {
       setBazarAmount("");
       setBazarNote("");
+      setSheet(null);
       if (bazarName === customNameOption) setCustomBazarName("");
     }
   }
@@ -532,6 +519,7 @@ export default function MoneyPage() {
     if (await appendRecord(entry)) {
       setBackupAmount("");
       setBackupNote("");
+      setSheet(null);
       if (backupName === customNameOption) setCustomBackupName("");
     }
   }
@@ -624,37 +612,36 @@ export default function MoneyPage() {
   }
 
   return (
-    <main className="money-tracker min-h-screen text-white">
-      <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:space-y-8 sm:px-6 lg:px-8 lg:py-10">
-        <header className="portal-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between sm:rounded-3xl sm:p-6">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200">
-              House Finances
-            </span>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:mt-2.5 sm:text-4xl">
-              Money Manager<span className="text-violet-400">.</span>
-            </h1>
-            <p className="mt-1.5 text-sm text-gray-400">
-              House Rent, Bazar contributions, and Backup Fund.
-            </p>
-          </div>
-          <p className="hidden max-w-xs text-xs leading-5 text-gray-400 sm:block sm:text-right">
-            Financial records sync through Supabase. Admin controls follow the selected profile only; this selector does not verify identity.
-          </p>
-        </header>
+    <main className="money-tracker compact min-h-screen text-white">
+      <div className="mx-auto max-w-2xl space-y-3 px-3 py-3 lg:max-w-4xl">
+        <h1 className="text-lg font-bold">Money Manager<span className="text-violet-400">.</span></h1>
 
-        {/* Quick Jump Pills for Mobile & Desktop */}
-        <nav aria-label="Finance sections" className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3">
-          <a href="#house-rent-heading" className="portal-card-subtle rounded-xl px-2 py-2 text-center text-[11px] font-semibold text-gray-200 transition hover:border-violet-400/40 hover:text-white active:scale-95 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs">
-            House Rent
-          </a>
-          <a href="#bazar-heading" className="portal-card-subtle rounded-xl px-2 py-2 text-center text-[11px] font-semibold text-gray-200 transition hover:border-cyan-400/40 hover:text-white active:scale-95 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs">
-            Bazar
-          </a>
-          <a href="#backup-heading" className="portal-card-subtle rounded-xl px-2 py-2 text-center text-[11px] font-semibold text-gray-200 transition hover:border-emerald-400/40 hover:text-white active:scale-95 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs">
-            Backup Fund
-          </a>
-        </nav>
+        <dl aria-label="Summary" className="portal-card grid grid-cols-3 gap-2 rounded-2xl p-3">
+          {[
+            ["Rent this month", formatTaka(calculateHouseRent(records.filter((entry) => entry.monthKey === currentMonthKey)).collected)],
+            ["Bazar this month", formatTaka(bazarThisMonthTotal)],
+            ["Backup balance", formatTaka(backupBalance)],
+          ].map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-[10px] text-gray-400 sm:text-xs">{label}</dt>
+              <dd className="break-all text-sm font-bold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div role="group" aria-label="Finance sections" className="grid grid-cols-3 gap-2">
+          {([["rent", "House Rent"], ["bazar", "Bazar"], ["backup", "Backup Fund"]] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={tab === key}
+              onClick={() => { setTab(key); setEditing(null); }}
+              className={`portal-card-subtle rounded-xl px-2 py-2 text-xs font-semibold ${tab === key ? "!border-violet-400 !bg-violet-500/20 text-white" : "text-gray-400"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
         {!ready && (
           <p className="portal-card rounded-2xl p-4 text-sm text-gray-400">Loading saved financial records…</p>
@@ -667,8 +654,8 @@ export default function MoneyPage() {
 
         {/* HOUSE RENT */}
         <section
-          aria-labelledby="house-rent-heading"
-          className="portal-card scroll-mt-24 rounded-2xl p-4 sm:scroll-mt-28 sm:rounded-3xl sm:p-6"
+          hidden={tab !== "rent"} aria-labelledby="house-rent-heading"
+          className="portal-card rounded-2xl p-3"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -682,17 +669,11 @@ export default function MoneyPage() {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3">
-            <Metric label={`${rentMonthKey ? formatMonthKey(rentMonthKey) : "Monthly"} collected`} value={formatTaka(rentCollected)} />
-            <Metric label="Paid to landlord" value={formatTaka(rentPaid)} />
-            <Metric label="Remaining to reach target" value={formatTaka(rentUnpaid)} />
-          </div>
-
           <div className="portal-card-subtle mt-4 rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="text-gray-300">Rent collection progress</span>
               <span className="tabular-nums text-gray-300">
-                {formatTaka(rentCollected)} / {formatTaka(houseRentTarget)}
+                {formatTaka(rentCollected)} / {formatTaka(houseRentTarget)} · {formatTaka(rentUnpaid)} left
               </span>
             </div>
             <div
@@ -723,29 +704,21 @@ export default function MoneyPage() {
                 .filter((entry) => entry.name === member)
                 .reduce((sum, entry) => sum + entry.amount, 0);
               return (
-                <div key={member} className="portal-card-subtle flex min-w-0 items-center gap-2 rounded-xl p-2 sm:gap-3 sm:rounded-2xl sm:p-3.5">
+                <div key={member} className="portal-card-subtle flex min-w-0 flex-col items-center gap-1 rounded-xl p-1.5 text-center">
                   <MemberAvatar name={member} size="sm" />
-                  <div>
+                  <div className="w-full min-w-0">
                     <p className="truncate text-[10px] text-gray-400 sm:text-xs">{member}</p>
-                    <p className="text-xs font-semibold tabular-nums sm:text-sm">{formatTaka(total)}</p>
+                    <p className="break-all text-xs font-semibold tabular-nums">{formatTaka(total)}</p>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="mt-5">
-            <button
-              type="button"
-              aria-expanded={showRentForm}
-              aria-controls="rent-contribution-form"
-              className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition hover:from-violet-400 hover:to-indigo-400 active:scale-[0.98] sm:w-auto sm:px-5 sm:py-3"
-              onClick={() => setShowRentForm((show) => !show)}
-            >
-              {showRentForm ? "Close Contribution Form" : "Add Rent Contribution"}
-            </button>
-            {showRentForm && (
-              <form id="rent-contribution-form" className="rent-contribution-form mt-4 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={addRentContribution}>
+          <button type="button" className="mt-3 rounded-full bg-violet-500 px-4 py-1.5 text-xs font-semibold text-white" onClick={() => setSheet("rent")}>+ Add</button>
+          {sheet === "rent" && (
+            <Sheet title="Add rent" failed={Boolean(storageError)} onClose={() => setSheet(null)}>
+<form id="rent-contribution-form" className="rent-contribution-form mt-4 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={addRentContribution}>
                 <label className="text-sm text-gray-300">
                   Contributor
                   <select
@@ -761,17 +734,17 @@ export default function MoneyPage() {
                   </select>
                 </label>
                 <label className="text-sm text-gray-300">
-                  Which month is this rent for?
+                  Month
                   <input type="month" required value={rentMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setRentMonthKey(event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white" />
                 </label>
                 <AmountInput label="Amount (BDT)" value={rentAmount} onChange={setRentAmount} />
                 <TextInput label="Note (optional)" value={rentNote} onChange={setRentNote} />
                 <button className="col-span-2 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-semibold hover:bg-violet-400 sm:justify-self-start sm:px-5 sm:py-3">
-                  Add rent contribution
+                  Save
                 </button>
               </form>
-            )}
-          </div>
+            </Sheet>
+          )}
 
           {isAdmin && (
             <details className="money-disclosure mt-4 rounded-xl border border-violet-400/25 bg-violet-500/[0.06] p-3 sm:mt-6 sm:rounded-2xl sm:p-5">
@@ -779,7 +752,7 @@ export default function MoneyPage() {
               <p className="mt-2 text-xs text-gray-400">Admin controls are shown for the Niloy profile. This local selector is not secure authorization.</p>
               <form className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={payLandlord}>
                 <AmountInput
-                  label="Landlord payment amount (BDT)"
+                  label="Amount"
                   value={landlordPaymentAmount}
                   onChange={setLandlordPaymentAmount}
                   max={Math.max(houseRentTarget - rentPaid, 0)}
@@ -818,7 +791,7 @@ export default function MoneyPage() {
         </section>
 
         {/* BAZAR */}
-        <section aria-labelledby="bazar-heading" className="portal-card scroll-mt-24 rounded-2xl p-4 sm:scroll-mt-28 sm:rounded-3xl sm:p-6">
+        <section hidden={tab !== "bazar"} aria-labelledby="bazar-heading" className="portal-card rounded-2xl p-3">
           <div className="flex flex-row items-start justify-between gap-2 sm:gap-4">
             <div>
               <h2 id="bazar-heading" className="text-lg font-bold tracking-tight sm:text-xl">BAZAR</h2>
@@ -826,9 +799,13 @@ export default function MoneyPage() {
             </div>
             <div className="shrink-0"><StatusBadge {...bazarStatus} /></div>
           </div>
-          <details className="money-disclosure mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
-            <summary className="cursor-pointer text-sm font-semibold">Add Bazar contribution</summary>
-          <form className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={addBazarContribution}>
+          <p className="portal-card-subtle mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-gray-300 sm:mt-4 sm:px-4 sm:py-2.5 sm:text-sm">
+            This month&apos;s total: <span className="font-bold tabular-nums text-white">{formatTaka(bazarThisMonthTotal)}</span>
+          </p>
+          <button type="button" className="mt-3 rounded-full bg-violet-500 px-4 py-1.5 text-xs font-semibold text-white" onClick={() => setSheet("bazar")}>+ Add</button>
+          {sheet === "bazar" && (
+            <Sheet title="Add bazar" failed={Boolean(storageError)} onClose={() => setSheet(null)}>
+<form className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={addBazarContribution}>
             <div>
               <label htmlFor="bazar-contributor" className="text-sm text-gray-300">Contributor</label>
               <div className="mt-1.5 flex items-center gap-2">
@@ -854,13 +831,11 @@ export default function MoneyPage() {
             <AmountInput label="Amount (BDT)" value={bazarAmount} onChange={setBazarAmount} />
             <TextInput label="Note (optional)" value={bazarNote} onChange={setBazarNote} />
             <button className="col-span-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:justify-self-start sm:px-5 sm:py-3">
-              Add bazar contribution
+              Save
             </button>
           </form>
-          </details>
-          <p className="portal-card-subtle mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-gray-300 sm:mt-4 sm:px-4 sm:py-2.5 sm:text-sm">
-            This month&apos;s total: <span className="font-bold tabular-nums text-white">{formatTaka(bazarThisMonthTotal)}</span>
-          </p>
+            </Sheet>
+          )}
           <details className="money-disclosure mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:mt-7 sm:rounded-2xl sm:p-4">
             <summary className="cursor-pointer text-sm font-semibold">Bazar History</summary>
             <div className="mt-3">
@@ -879,7 +854,7 @@ export default function MoneyPage() {
         </section>
 
         {/* BACKUP FUND */}
-        <section aria-labelledby="backup-heading" className="portal-card scroll-mt-24 rounded-2xl p-4 sm:scroll-mt-28 sm:rounded-3xl sm:p-6">
+        <section hidden={tab !== "backup"} aria-labelledby="backup-heading" className="portal-card rounded-2xl p-3">
           <div className="flex flex-row items-start justify-between gap-2 sm:gap-4">
             <div>
               <h2 id="backup-heading" className="text-lg font-bold tracking-tight sm:text-xl">BACKUP FUND</h2>
@@ -887,46 +862,7 @@ export default function MoneyPage() {
               <label htmlFor="backup-month" className="sr-only">Backup month</label>
               <input id="backup-month" type="month" value={backupMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setBackupMonthKey(event.target.value)} className="mt-3 rounded-xl border border-white/10 bg-[#070a13] px-3 py-2 text-sm text-white" />
             </div>
-            <div className="portal-card-subtle min-w-0 rounded-xl p-2.5 sm:min-w-56 sm:rounded-2xl sm:p-4">
-              <p className="text-xs uppercase tracking-wider text-gray-400">Available balance</p>
-              <p className="mt-1 text-lg font-bold tabular-nums sm:text-2xl">{formatTaka(backupBalance)}</p>
-              <div className="mt-1 sm:mt-2">
-                <StatusBadge {...backupStatus} />
-              </div>
-            </div>
-          </div>
-          <details className="money-disclosure mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
-            <summary className="cursor-pointer text-sm font-semibold">Add to Backup Fund</summary>
-          <form className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={addBackupContribution}>
-            <label className="text-sm text-gray-300">
-              Contributor
-              <select
-                className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white"
-                value={backupName}
-                onChange={(event) => setBackupName(event.target.value)}
-              >
-                {familyMembers.map((member) => (
-                  <option key={member} value={member}>
-                    {member}
-                  </option>
-                ))}
-                <option value={customNameOption}>Custom Name</option>
-              </select>
-            </label>
-            {backupName === customNameOption && (
-              <TextInput label="Custom name" value={customBackupName} onChange={setCustomBackupName} required />
-            )}
-            <AmountInput label="Add amount (BDT)" value={backupAmount} onChange={setBackupAmount} />
-            <TextInput label="Note (optional)" value={backupNote} onChange={setBackupNote} />
-            <button className="col-span-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:justify-self-start sm:px-5 sm:py-3">
-              Add to Backup Fund
-            </button>
-          </form>
-          </details>
-          <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-4 sm:gap-3">
-            <Metric label="Total saved" value={formatTaka(backupBalance)} />
-            <Metric label={`${backupMonthKey ? formatMonthKey(backupMonthKey) : "Monthly"} deposited`} value={formatTaka(backupMonthDeposits)} />
-            <Metric label="Remaining target" value={formatTaka(backupSummary.remaining)} />
+            <StatusBadge {...backupStatus} />
           </div>
           <div className="portal-card-subtle mt-4 rounded-2xl p-4">
             <div className="flex justify-between gap-2 text-sm">
@@ -948,7 +884,38 @@ export default function MoneyPage() {
                 style={{ width: `${backupSummary.progress}%` }}
               />
             </div>
+            <p className="mt-2 text-xs text-gray-400">{formatTaka(backupSummary.remaining)} left · {backupMonthKey ? formatMonthKey(backupMonthKey) : "Monthly"} deposited {formatTaka(backupMonthDeposits)}</p>
           </div>
+          <button type="button" className="mt-3 rounded-full bg-violet-500 px-4 py-1.5 text-xs font-semibold text-white" onClick={() => setSheet("backup")}>+ Add</button>
+          {sheet === "backup" && (
+            <Sheet title="Add to backup" failed={Boolean(storageError)} onClose={() => setSheet(null)}>
+<form className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3" onSubmit={addBackupContribution}>
+            <label className="text-sm text-gray-300">
+              Contributor
+              <select
+                className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white"
+                value={backupName}
+                onChange={(event) => setBackupName(event.target.value)}
+              >
+                {familyMembers.map((member) => (
+                  <option key={member} value={member}>
+                    {member}
+                  </option>
+                ))}
+                <option value={customNameOption}>Custom Name</option>
+              </select>
+            </label>
+            {backupName === customNameOption && (
+              <TextInput label="Custom name" value={customBackupName} onChange={setCustomBackupName} required />
+            )}
+            <AmountInput label="Add amount (BDT)" value={backupAmount} onChange={setBackupAmount} />
+            <TextInput label="Note (optional)" value={backupNote} onChange={setBackupNote} />
+            <button className="col-span-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:justify-self-start sm:px-5 sm:py-3">
+              Save
+            </button>
+          </form>
+            </Sheet>
+          )}
           {isAdmin && (
             <details className="money-disclosure mt-4 rounded-xl border border-violet-400/25 bg-violet-500/[0.06] p-3 sm:mt-5 sm:rounded-2xl sm:p-5">
               <summary className="cursor-pointer text-sm font-semibold text-violet-200">Admin controls · Niloy</summary>
@@ -986,12 +953,24 @@ export default function MoneyPage() {
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Sheet({ title, failed, onClose, children }: { title: string; failed: boolean; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (ref.current && !ref.current.open) ref.current.showModal();
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
   return (
-    <div className="portal-card-subtle min-w-0 rounded-xl p-2.5 sm:rounded-2xl sm:p-4">
-      <p className="line-clamp-2 text-[10px] font-medium uppercase leading-tight tracking-wide text-gray-400 sm:text-xs sm:tracking-wider">{label}</p>
-      <p className="mt-1 truncate text-sm font-bold tabular-nums sm:text-lg">{value}</p>
-    </div>
+    <dialog ref={ref} aria-label={title} data-swipe-ignore className="sheet" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="p-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold">{title}</h3>
+          <button type="button" aria-label="Close" onClick={onClose} className="px-2 text-xl text-gray-400">×</button>
+        </div>
+        {failed && <p role="alert" className="text-xs text-amber-200">Could not save. Check the connection.</p>}
+        {children}
+      </div>
+    </dialog>
   );
 }
 
