@@ -5,7 +5,7 @@ import Link from "next/link";
 import { portalNavItems } from "../components/portal-nav";
 import { useEffect, useState } from "react";
 import { useFinanceRecords } from "../components/FinanceProvider";
-import { activeRecords, calculateHouseRent } from "../finance-data";
+import { activeRecords, byPerson, calculateBackupFund, calculateHouseRent, monthName } from "../finance-data";
 import DhakaClock from "./DhakaClock";
 import SharedMemories from "./SharedMemories";
 import FamilyTree from "./FamilyTree";
@@ -108,17 +108,23 @@ export default function DashboardClient({
           <span>This App Is Specially Made for Mishapu</span>
         </p>
 
-        <section className="portal-card grid grid-cols-3 gap-2 rounded-xl p-3 text-center" aria-label="This month's money summary">
-          {[
-            ["Rent collected", formatTaka(rent.collected)],
-            ["Bazar", formatTaka(bazar)],
-            ["Paid to landlord", formatTaka(rent.paidToLandlord)],
-          ].map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <p className="text-[10px] text-gray-400">{label}</p>
-              <p className="break-all text-sm font-bold tabular-nums">{value}</p>
-            </div>
-          ))}
+        <section className="portal-card rounded-xl p-3 text-center" aria-label="This month's money summary">
+          <h2 className="text-sm font-bold">{monthName(monthKeyNow())} summary</h2>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {[
+              ["Rent collected", formatTaka(rent.collected)],
+              ["Paid to landlord", formatTaka(rent.paidToLandlord)],
+              ["Left to collect", formatTaka(rent.remaining)],
+              ["Expenses", formatTaka(bazar)],
+              ["Backup now", formatTaka(calculateBackupFund(records).balance)],
+            ].map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <p className="text-[10px] text-gray-400">{label}</p>
+                <p className="break-all text-sm font-bold tabular-nums">{value}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-gray-300">Rent given: {byPerson(activeRecords(records, "rent-contribution").filter((item) => item.monthKey === monthKeyNow()))}</p>
         </section>
 
         <nav aria-label="Shortcuts" className="grid grid-cols-4 gap-2 text-center text-[11px] text-gray-300">

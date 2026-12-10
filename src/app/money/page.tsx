@@ -13,6 +13,7 @@ import {
   houseRentTarget,
   removeFinanceRecord,
   visibleRecords,
+  byPerson,
   formatFinanceTime,
   type FinanceCategory,
   type FinanceKind,
@@ -403,7 +404,8 @@ export default function MoneyPage() {
   const [customBackupName, setCustomBackupName] = useState("");
   const [backupAmount, setBackupAmount] = useState("");
   const [backupNote, setBackupNote] = useState("");
-  const [tab, setTab] = useState<"rent" | "bazar" | "backup">("rent");
+  const [tab, setTab] = useState<"rent" | "bazar" | "backup" | "history">("rent");
+  const [filter, setFilter] = useState("All");
   const [editing, setEditing] = useState<EditValues | null>(null);
 
   useEffect(() => {
@@ -433,10 +435,10 @@ export default function MoneyPage() {
     .filter((entry) => entry.monthKey === backupMonthKey)
     .reduce((total, entry) => total + entry.amount, 0);
   const hasBazarThisMonth = bazarContributions.some((entry) => {
-    return currentMonthKey !== null && entry.monthKey === currentMonthKey;
+    return entry.monthKey === rentMonthKey;
   });
   const bazarThisMonthTotal = bazarContributions
-    .filter((entry) => currentMonthKey !== null && entry.monthKey === currentMonthKey)
+    .filter((entry) => entry.monthKey === rentMonthKey)
     .reduce((total, entry) => total + entry.amount, 0);
 
   const rentStatus =
@@ -501,7 +503,7 @@ export default function MoneyPage() {
     const amount = Number(bazarAmount);
     const name = bazarName === customNameOption ? customBazarName.trim() : bazarName;
     if (!ready || !name || !Number.isFinite(amount) || amount <= 0) return;
-    const entry = makeEntry("Bazar", "bazar-contribution", name, amount, bazarNote);
+    const entry = makeEntry("Bazar", "bazar-contribution", name, amount, bazarNote, undefined, rentMonthKey);
     if (await appendRecord(entry)) {
       setBazarAmount("");
       setBazarNote("");
@@ -569,7 +571,7 @@ export default function MoneyPage() {
     const name = editing.name.trim();
     if (!name || !Number.isFinite(amount) || amount <= 0) return;
 
-    if (original.kind === "landlord-payment" && amount > houseRentTarget - (rentPaid - original.amount)) {
+    if (original.kind === "landlord-payment" && amount > houseRentTarget - (calculateHouseRent(records.filter((item) => item.monthKey === original.monthKey)).paidToLandlord - original.amount)) {
       window.alert("The landlord payment cannot exceed the unpaid landlord amount.");
       return;
     }
@@ -579,7 +581,7 @@ export default function MoneyPage() {
     }
     const updated = { ...original, name, amount, note: editing.note.trim() };
     if (await updateRecords((current) =>
-      current.map((entry) => (entry.id === original.id ? updated : entry)),
+      [...current.map((entry) => (entry.id === original.id ? updated : entry)), auditEntry("Edited", original, updated)],
     )) setEditing(null);
   }
 
@@ -589,9 +591,26 @@ export default function MoneyPage() {
     if (!window.confirm(`Permanently delete this ${entry.category} entry for ${entry.name} (${formatTaka(entry.amount)})? It will disappear from the shared History and totals.`)) {
       return;
     }
-    if (await updateRecords((current) => removeFinanceRecord(current, entry.id))) {
+    if (await updateRecords((current) => [...removeFinanceRecord(current, entry.id), auditEntry("Deleted", entry)])) {
       if (editing?.id === entry.id) setEditing(null);
     }
+  }
+
+  function setMonth(key: string) {
+    if (!key) return;
+    setRentMonthKey(key);
+    setBackupMonthKey(key);
+    setEditing(null);
+  }
+
+  function shiftMonth(step: number) {
+    const [year, month] = rentMonthKey.split("-").map(Number);
+    setMonth(new Date(Date.UTC(year, month - 1 + step, 1)).toISOString().slice(0, 7));
+  }
+
+  function auditEntry(verb: string, before: FinanceRecord, after?: FinanceRecord) {
+    const text = (item: FinanceRecord) => `${item.name} ${formatTaka(item.amount)}${item.note ? ` (${item.note})` : ""}`;
+    return makeEntry("Admin", "admin-audit", before.name, (after ?? before).amount, `${verb} ${before.category}: ${text(before)}${after ? ` → ${text(after)}` : ""}`, verb, before.monthKey);
   }
 
   function historyFor(category: FinanceCategory): HistoryEntry[] {
@@ -616,32 +635,65 @@ export default function MoneyPage() {
       <div className="mx-auto max-w-2xl space-y-3 px-3 py-3 lg:max-w-4xl">
         <h1 className="text-lg font-bold">Money Manager<span className="text-violet-400">.</span></h1>
 
-        <dl aria-label="Summary" className="portal-card grid grid-cols-3 gap-2 rounded-2xl p-3">
-          {[
-            ["Rent this month", formatTaka(calculateHouseRent(records.filter((entry) => entry.monthKey === currentMonthKey)).collected)],
-            ["Bazar this month", formatTaka(bazarThisMonthTotal)],
-            ["Backup balance", formatTaka(backupBalance)],
-          ].map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-[10px] text-gray-400 sm:text-xs">{label}</dt>
-              <dd className="break-all text-sm font-bold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <section aria-label="Monthly summary" className="portal-card rounded-2xl p-3">
+          <div className="flex items-center justify-between">
+            <button type="button" aria-label="Previous month" onClick={() => shiftMonth(-1)} className="px-3 text-lg">‹</button>
+            <h2 className="text-sm font-bold">{rentMonthKey ? formatMonthKey(rentMonthKey) : "…"} summary</h2>
+            <button type="button" aria-label="Next month" disabled={rentMonthKey >= (currentMonthKey ?? "")} onClick={() => shiftMonth(1)} className="px-3 text-lg disabled:opacity-30">›</button>
+          </div>
+          <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
+            {[
+              ["Rent collected", calculateHouseRent(rentMonthRecords).collected],
+              ["Paid to landlord", calculateHouseRent(rentMonthRecords).paidToLandlord],
+              ["Left to collect", calculateHouseRent(rentMonthRecords).remaining],
+            ].map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-[10px] text-gray-400">{label}</dt>
+                <dd className="break-all text-sm font-bold tabular-nums">{formatTaka(Number(value))}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-2 space-y-1 border-t border-white/10 pt-2 text-[11px] text-gray-300">
+            <p><b>Rent:</b> {byPerson(activeRecords(rentMonthRecords, "rent-contribution"))}</p>
+            <p><b>Expenses {formatTaka(activeRecords(rentMonthRecords, "bazar-contribution").reduce((sum, item) => sum + item.amount, 0))}:</b> {byPerson(activeRecords(rentMonthRecords, "bazar-contribution"))}</p>
+            <p><b>Backup now {formatTaka(backupBalance)} / {formatTaka(backupFundTarget)}.</b> Added this month: {byPerson(activeRecords(rentMonthRecords, "backup-deposit"))}</p>
+          </div>
+        </section>
 
-        <div role="group" aria-label="Finance sections" className="grid grid-cols-3 gap-2">
-          {([["rent", "House Rent"], ["bazar", "Bazar"], ["backup", "Backup Fund"]] as const).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={tab === key}
-              onClick={() => { setTab(key); setEditing(null); }}
-              className={`portal-card-subtle rounded-xl px-2 py-2 text-xs font-semibold ${tab === key ? "!border-violet-400 !bg-violet-500/20 text-white" : "text-gray-400"}`}
-            >
+        <div role="group" aria-label="Finance sections" className="grid grid-cols-4 gap-1.5">
+          {([["rent", "Rent"], ["bazar", "Expenses"], ["backup", "Backup"], ["history", "History"]] as const).map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={tab === key} onClick={() => { setTab(key); setEditing(null); }} className={`portal-card-subtle rounded-xl py-2 text-xs font-semibold ${tab === key ? "!border-violet-400 !bg-violet-500/20 text-white" : "text-gray-400"}`}>
               {label}
             </button>
           ))}
         </div>
+
+        <section hidden={tab !== "history"} aria-label="All history" className="portal-card rounded-2xl p-3">
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {["All", "Rent", "Expenses", "Backup", ...(isAdmin ? ["Admin changes"] : [])].map((name) => (
+              <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)} className={`rounded-full border px-3 py-1 text-[11px] ${filter === name ? "border-violet-400 bg-violet-500/20" : "border-white/10 text-gray-400"}`}>{name}</button>
+            ))}
+          </div>
+          {filter === "Admin changes" && isAdmin ? (
+            records.filter((item) => item.kind === "admin-audit").sort((x, y) => y.createdAt - x.createdAt).map((item) => (
+              <p key={item.id} className="border-t border-white/10 py-1.5 text-xs">{item.note}<span className="block text-[11px] text-gray-400">{item.date} · {item.time}</span></p>
+            ))
+          ) : (
+            <HistoryTable
+                entries={(["House Rent", "Bazar", "Backup Fund"] as const)
+                .filter((category) => filter === "All" || category === ({ Rent: "House Rent", Expenses: "Bazar", Backup: "Backup Fund" } as Record<string, string>)[filter])
+                .flatMap((category) => historyFor(category))
+                .sort((x, y) => y.createdAt - x.createdAt)}
+                isAdmin={isAdmin}
+                editing={editing}
+                onEdit={beginEdit}
+                onDelete={deleteEntry}
+                onEditChange={onEditChange}
+                onSave={saveEdit}
+                onCancel={() => setEditing(null)}
+              />
+          )}
+        </section>
 
         {!ready && (
           <p className="portal-card rounded-2xl p-4 text-sm text-gray-400">Loading saved financial records…</p>
@@ -663,8 +715,6 @@ export default function MoneyPage() {
               <p className="mt-1 text-sm text-gray-400">Monthly target: {formatTaka(houseRentTarget)} · {rentMonthKey ? formatMonthKey(rentMonthKey) : "Loading month"}</p>
             </div>
             <div className="flex items-center gap-2">
-              <label htmlFor="rent-month" className="sr-only">Rent month</label>
-              <input id="rent-month" type="month" value={rentMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setRentMonthKey(event.target.value)} className="rounded-xl border border-white/10 bg-[#070a13] px-3 py-2 text-sm text-white" />
               <StatusBadge {...rentStatus} />
             </div>
           </div>
@@ -735,7 +785,7 @@ export default function MoneyPage() {
                 </label>
                 <label className="text-sm text-gray-300">
                   Month
-                  <input type="month" required value={rentMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setRentMonthKey(event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white" />
+                  <input type="month" required value={rentMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setMonth(event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070a13] px-3 py-3 text-white" />
                 </label>
                 <AmountInput label="Amount (BDT)" value={rentAmount} onChange={setRentAmount} />
                 <TextInput label="Note (optional)" value={rentNote} onChange={setRentNote} />
@@ -777,7 +827,7 @@ export default function MoneyPage() {
             <summary className="cursor-pointer text-sm font-semibold">House Rent History</summary>
             <div className="mt-3">
               <HistoryTable
-                entries={historyFor("House Rent")}
+                entries={historyFor("House Rent").filter((entry) => entry.monthKey === rentMonthKey)}
                 isAdmin={isAdmin}
                 editing={editing}
                 onEdit={beginEdit}
@@ -800,7 +850,7 @@ export default function MoneyPage() {
             <div className="shrink-0"><StatusBadge {...bazarStatus} /></div>
           </div>
           <p className="portal-card-subtle mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-gray-300 sm:mt-4 sm:px-4 sm:py-2.5 sm:text-sm">
-            This month&apos;s total: <span className="font-bold tabular-nums text-white">{formatTaka(bazarThisMonthTotal)}</span>
+            Month total: <span className="font-bold tabular-nums text-white">{formatTaka(bazarThisMonthTotal)}</span>
           </p>
           <button type="button" className="mt-3 rounded-full bg-violet-500 px-4 py-1.5 text-xs font-semibold text-white" onClick={() => setSheet("bazar")}>+ Add</button>
           {sheet === "bazar" && (
@@ -829,7 +879,7 @@ export default function MoneyPage() {
               <TextInput label="Custom name" value={customBazarName} onChange={setCustomBazarName} required />
             )}
             <AmountInput label="Amount (BDT)" value={bazarAmount} onChange={setBazarAmount} />
-            <TextInput label="Note (optional)" value={bazarNote} onChange={setBazarNote} />
+            <TextInput label="What was it spent on?" value={bazarNote} onChange={setBazarNote} required />
             <button className="col-span-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 hover:from-violet-400 hover:to-indigo-400 sm:justify-self-start sm:px-5 sm:py-3">
               Save
             </button>
@@ -837,10 +887,10 @@ export default function MoneyPage() {
             </Sheet>
           )}
           <details className="money-disclosure mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 sm:mt-7 sm:rounded-2xl sm:p-4">
-            <summary className="cursor-pointer text-sm font-semibold">Bazar History</summary>
+            <summary className="cursor-pointer text-sm font-semibold">Expense History</summary>
             <div className="mt-3">
               <HistoryTable
-                entries={historyFor("Bazar")}
+                entries={historyFor("Bazar").filter((entry) => entry.monthKey === rentMonthKey)}
                 isAdmin={isAdmin}
                 editing={editing}
                 onEdit={beginEdit}
@@ -859,8 +909,6 @@ export default function MoneyPage() {
             <div>
               <h2 id="backup-heading" className="text-lg font-bold tracking-tight sm:text-xl">BACKUP FUND</h2>
               <p className="mt-1 text-sm text-gray-400">Savings target: {formatTaka(backupFundTarget)}</p>
-              <label htmlFor="backup-month" className="sr-only">Backup month</label>
-              <input id="backup-month" type="month" value={backupMonthKey} max={currentMonthKey ?? undefined} onChange={(event) => setBackupMonthKey(event.target.value)} className="mt-3 rounded-xl border border-white/10 bg-[#070a13] px-3 py-2 text-sm text-white" />
             </div>
             <StatusBadge {...backupStatus} />
           </div>
@@ -936,7 +984,7 @@ export default function MoneyPage() {
             <summary className="cursor-pointer text-sm font-semibold">Backup History</summary>
             <div className="mt-3">
               <HistoryTable
-                entries={historyFor("Backup Fund")}
+                entries={historyFor("Backup Fund").filter((entry) => entry.monthKey === rentMonthKey)}
                 isAdmin={isAdmin}
                 editing={editing}
                 onEdit={beginEdit}

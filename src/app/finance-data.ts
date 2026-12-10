@@ -101,3 +101,13 @@ export function calculateBackupFund(records: FinanceRecord[]) {
     progress: Math.min((balance / backupFundTarget) * 100, 100),
   };
 }
+
+export function byPerson(records: FinanceRecord[]) {
+  const totals = new Map<string, number>();
+  records.forEach((record) => totals.set(record.name, (totals.get(record.name) ?? 0) + record.amount));
+  return [...totals].map(([name, total]) => `${name} ৳${total.toLocaleString("en-BD")}`).join(" · ") || "No one yet";
+}
+
+export function monthName(key: string) {
+  return key ? new Date(`${key}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "";
+}
