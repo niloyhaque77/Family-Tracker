@@ -176,6 +176,9 @@ export default function DeveloperPortfolio({
       <div className="developer-atmosphere" aria-hidden="true" />
       <div className="developer-grid-bg" aria-hidden="true" />
       <div className="developer-spotlight" aria-hidden="true" />
+      <div className="dev-uni" aria-hidden="true"><div className="dev-scan" /></div>
+      <div className="dev-floor" aria-hidden="true" />
+      <div className="dev-stars" aria-hidden="true" />
 
       <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-5 sm:px-6 lg:px-8 lg:pt-8">
         {/* Internal Mini Topbar */}
@@ -213,6 +216,7 @@ export default function DeveloperPortfolio({
         </header>
 
         {/* Hero Section */}
+        <div aria-hidden="true" className="dev-spacer" />
         <section
           aria-labelledby="developer-heading"
           className="grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-16"
