@@ -47,22 +47,19 @@ export default function WelcomeScreen({ onComplete }: { onComplete: () => void }
       />
       <section className="relative z-10 w-full max-w-5xl">
         <div className="mb-5 text-center sm:mb-7">
-          <span className="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-200">
-            Uttara Sector 12 · Home
-          </span>
           <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-4xl">
             Welcome to Our Home<span className="text-violet-400">.</span>
           </h1>
         </div>
-        <div className="portal-card relative aspect-video w-full overflow-hidden rounded-3xl p-1.5 shadow-2xl shadow-black/40">
-          <div className="relative h-full w-full overflow-hidden rounded-[1.2rem] bg-[#0a0e19]">
+        <div className="portal-card w-full overflow-hidden rounded-3xl p-1.5 shadow-2xl shadow-black/40">
+          <div className="overflow-hidden rounded-[1.2rem] bg-[#0a0e19]">
             <Image
               src="/family-photo.jpg"
               alt="Our family"
-              fill
+              width={1600} height={1200}
               priority
               sizes="(max-width: 1024px) 100vw, 960px"
-              className="object-contain"
+              className="h-auto w-full"
             />
           </div>
         </div>

@@ -689,22 +689,8 @@ dialog.sheet[open] { animation: sheet-up .18s ease-out; }
 @media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }
 main.compact dialog.sheet form button:not([type]) { justify-self: end; }
 
-/* Developer page: futuristic campus */
-.dev-spacer { height: min(40vw, 300px); }
-.dev-uni, .dev-floor, .dev-stars { position: absolute; pointer-events: none; }
-.dev-uni { z-index: -2; top: 3.5rem; left: 50%; translate: -50% 0; width: min(100%, 960px); aspect-ratio: 547 / 365; overflow: hidden; mask-image: linear-gradient(transparent, #000 28%, #000 66%, transparent); }
-.dev-uni::before, .dev-uni::after, .dev-scan { content: ""; position: absolute; inset: 0; }
-.dev-uni::before { background: url("./developer/nsu.jpg") center / cover; filter: brightness(.75) contrast(1.15); }
-.dev-uni::after { background: linear-gradient(120deg, #7c3aed, #22d3ee); mix-blend-mode: color; opacity: .7; }
-.dev-scan { z-index: 1; background: repeating-linear-gradient(transparent 0 3px, rgba(6,8,16,.35) 3px 4px); }
-.dev-scan::after { content: ""; position: absolute; left: 0; right: 0; height: 18%; background: linear-gradient(transparent, rgba(103,232,249,.35), #67e8f9 98%, transparent); animation: dev-scan 4s linear infinite; }
-.dev-floor { z-index: -1; left: -25%; right: -25%; top: calc(3.5rem + min(100vw, 960px) * .5); height: 20rem; background-image: linear-gradient(rgba(34,211,238,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,.35) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(300px) rotateX(55deg); mask-image: linear-gradient(transparent, #000 35%, transparent); animation: dev-floor 2s linear infinite; }
-.dev-stars { inset: 0; z-index: -1; opacity: .55; background-image: radial-gradient(1.5px 1.5px at 20px 30px, #67e8f9, transparent), radial-gradient(1px 1px at 90px 140px, #c4b5fd, transparent), radial-gradient(1px 1px at 160px 70px, #fff, transparent); background-size: 200px 200px; animation: dev-rise 20s linear infinite; }
-#developer-heading { animation: dev-glitch 5s steps(1) infinite; }
-.developer-page [class*="rounded-2xl"], .developer-page [class*="rounded-3xl"] { box-shadow: 0 0 0 1px rgba(34,211,238,.18), 0 0 28px -10px rgba(124,58,237,.8); }
-.developer-portrait-tilt::after { content: ""; position: absolute; inset: -10px; pointer-events: none; --l: linear-gradient(#67e8f9 0 0); background: var(--l) top left / 28px 2px, var(--l) top left / 2px 28px, var(--l) top right / 28px 2px, var(--l) top right / 2px 28px, var(--l) bottom left / 28px 2px, var(--l) bottom left / 2px 28px, var(--l) bottom right / 28px 2px, var(--l) bottom right / 2px 28px; background-repeat: no-repeat; }
-@keyframes dev-scan { from { top: -20%; } to { top: 100%; } }
-@keyframes dev-floor { to { background-position: 0 40px, 0 0; } }
-@keyframes dev-rise { to { background-position: 0 -200px; } }
-@keyframes dev-glitch { 0%, 100% { filter: none; } 92% { filter: drop-shadow(-4px 0 #22d3ee) drop-shadow(4px 0 #7c3aed); translate: 2px 0; } 94% { filter: drop-shadow(3px 0 #22d3ee); translate: -2px 0; } 96% { filter: none; translate: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .dev-scan::after, .dev-floor, .dev-stars, #developer-heading { animation: none; } }
+/* Developer page: calm */
+.developer-grid-bg, .developer-spotlight, .developer-shimmer { display: none; }
+.developer-atmosphere { animation: none; opacity: .5; }
+.developer-portrait-tilt { transform: none !important; }
+.developer-page .animate-ping { animation: none; }

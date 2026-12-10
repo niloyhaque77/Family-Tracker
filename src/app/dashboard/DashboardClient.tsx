@@ -67,13 +67,38 @@ export default function DashboardClient({
   return (
     <main className="min-h-screen text-white">
       <section className="mx-auto max-w-6xl max-w-2xl space-y-3 px-3 py-3 lg:max-w-4xl">
-        <header>
-          <h1 className="text-lg font-bold">Our Family Workshop<span className="text-violet-400">.</span></h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-400">
-            <span>Uttara Sector 12</span>
-            <DhakaClock />
-          </div>
+        <header className="flex items-center justify-between gap-3">
+          <h1 className="min-w-0 text-lg font-bold">Our Family Workshop<span className="text-violet-400">.</span></h1>
+          <DhakaClock />
         </header>
+
+        {/* Family Photo Showcase */}
+        <section
+          aria-label="Family photograph"
+          className="portal-card overflow-hidden rounded-2xl p-1"
+        >
+          <div className="overflow-hidden rounded-xl bg-[#0a0f1c]">
+            {familyPhotoAvailable ? (
+              <>
+                <Image
+                  src="/family-inside.jpg"
+                  alt="Family gathered together"
+                  width={1600}
+                  height={1200}
+                  priority
+                  sizes="(max-width: 1280px) 100vw, 1200px"
+                  className="h-auto w-full"
+                />
+              </>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-8 px-5 text-center">
+                <CameraIcon className="h-11 w-11 text-gray-500" />
+                <h2 className="mt-4 text-lg font-medium text-gray-200">Our family photo</h2>
+                <p className="mt-1 text-sm text-gray-500">Add family-inside.jpg to the public folder to display it here.</p>
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Mishapu Badge */}
         <p className="mishapu-message inline-flex max-w-full items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-medium text-rose-100/90 sm:rounded-full sm:text-sm">
@@ -82,39 +107,6 @@ export default function DashboardClient({
           </svg>
           <span>This App Is Specially Made for Mishapu</span>
         </p>
-
-        {/* Family Photo Showcase */}
-        <section
-          aria-label="Family photograph"
-          className="portal-card relative aspect-[2.2/1] max-h-[24rem] overflow-hidden rounded-3xl p-1 shadow-xl shadow-black/25"
-        >
-          <div className="relative h-full w-full overflow-hidden rounded-[1.2rem] bg-[#0a0f1c]">
-            {familyPhotoAvailable ? (
-              <>
-                <Image
-                  src="/family-inside.jpg"
-                  alt="Family gathered together"
-                  fill
-                  priority
-                  sizes="(max-width: 1280px) 100vw, 1200px"
-                  className="object-cover"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent p-4 sm:p-6">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[11px] font-medium text-gray-100 backdrop-blur-md">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    Our Family · Uttara Sector 12
-                  </span>
-                </div>
-              </>
-            ) : (
-              <div className="flex h-full flex-col items-center justify-center px-5 text-center">
-                <CameraIcon className="h-11 w-11 text-gray-500" />
-                <h2 className="mt-4 text-lg font-medium text-gray-200">Our family photo</h2>
-                <p className="mt-1 text-sm text-gray-500">Add family-inside.jpg to the public folder to display it here.</p>
-              </div>
-            )}
-          </div>
-        </section>
 
         <section className="portal-card grid grid-cols-3 gap-2 rounded-xl p-3 text-center" aria-label="This month's money summary">
           {[
