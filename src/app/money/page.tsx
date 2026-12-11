@@ -5,6 +5,7 @@ import { familyMembers } from "../member-data";
 import MemberAvatar from "../components/MemberAvatar";
 import { useMemberAvatars } from "../components/AvatarProvider";
 import { useFinanceRecords } from "../components/FinanceProvider";
+import { useRentPayments } from "../components/RentPaymentProvider";
 import {
   activeRecords,
   backupFundTarget,
@@ -30,6 +31,26 @@ function formatMonthKey(monthKey: string) {
   const [year, month] = monthKey.split("-").map(Number);
   return new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" })
     .format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+function formatMonthOnly(monthKey: string) {
+  const [year, month] = monthKey.split("-").map(Number);
+  if (!year || !month) return "";
+  return new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" })
+    .format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+function formatPaymentDate(dateStr?: string | null) {
+  if (!dateStr) return null;
+  const dmy = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dateStr.trim());
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  const date = dmy
+    ? new Date(Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])))
+    : ymd
+      ? new Date(Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3])))
+      : null;
+  if (!date || Number.isNaN(date.getTime())) return dateStr;
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
 function formatTaka(amount: number) {
@@ -385,6 +406,7 @@ function FragmentRows({
 
 export default function MoneyPage() {
   const { records, ready, storageError, appendRecord, consumeBackupFund, updateRecords } = useFinanceRecords();
+  const { payments, savePayment } = useRentPayments();
   const [currentMonthKey, setCurrentMonthKey] = useState<string | null>(null);
   const [rentMonthKey, setRentMonthKey] = useState("");
   const [backupMonthKey, setBackupMonthKey] = useState("");
@@ -426,6 +448,21 @@ export default function MoneyPage() {
   const rentCollected = rentSummary.collected;
   const rentPaid = rentSummary.paidToLandlord;
   const rentUnpaid = rentSummary.remaining;
+  const latestLandlordPayment = activeRecords(rentMonthRecords, "landlord-payment")
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .at(0);
+  const [rentYearNum, rentMonthNum] = rentMonthKey.split("-").map(Number);
+  const calendarRentPayment = payments.find(
+    (item) => item.payment_year === rentYearNum && item.payment_month === rentMonthNum,
+  );
+  const isLandlordPaid = rentPaid >= houseRentTarget || calendarRentPayment?.status === "paid";
+  const effectiveLandlordPaid = Math.max(
+    rentPaid,
+    calendarRentPayment?.status === "paid" ? Number(calendarRentPayment.amount || houseRentTarget) : 0,
+  );
+  const rentMonthName = rentMonthKey ? formatMonthOnly(rentMonthKey) : "";
+  const paidDateLabel = formatPaymentDate(latestLandlordPayment?.date ?? calendarRentPayment?.payment_date);
+  const paidByLabel = latestLandlordPayment?.name ?? calendarRentPayment?.updated_by;
   const bazarContributions = activeRecords(records, "bazar-contribution");
   const backupSummary = calculateBackupFund(records);
   const backupBalance = backupSummary.balance;
@@ -502,6 +539,22 @@ export default function MoneyPage() {
       rentMonthKey,
     );
     if (await appendRecord(payment)) {
+      const [yearStr, monthStr] = rentMonthKey.split("-");
+      const paymentYear = Number(yearStr);
+      const paymentMonth = Number(monthStr);
+      const nextPaid = rentPaid + amount;
+      if (Number.isFinite(paymentYear) && Number.isFinite(paymentMonth)) {
+        const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+        void savePayment({
+          payment_year: paymentYear,
+          payment_month: paymentMonth,
+          status: nextPaid >= houseRentTarget ? "paid" : "unpaid",
+          amount: nextPaid,
+          payment_date: today,
+          note: landlordPaymentNote.trim(),
+          updated_by: currentMember,
+        });
+      }
       setLandlordPaymentAmount("");
       setLandlordPaymentNote("");
     }
@@ -727,12 +780,39 @@ export default function MoneyPage() {
             </div>
           </div>
 
-          <div className="portal-card-subtle mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
-            <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Landlord payment status</span>
-            <span className={`text-sm font-semibold tabular-nums ${rentPaid >= houseRentTarget ? "text-emerald-300" : "text-amber-200"}`}>
-              {landlordPaymentStatus} · {formatTaka(rentPaid)} / {formatTaka(houseRentTarget)}
-            </span>
-          </div>
+          {isLandlordPaid ? (
+            <div className="mt-3 rounded-2xl border border-emerald-400/25 bg-gradient-to-br from-emerald-500/[0.12] via-[#11182c] to-white/[0.02] p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Rent Status</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/15 px-3 py-1 text-sm font-bold text-emerald-200">
+                      <span aria-hidden="true">✓</span> Paid
+                    </span>
+                    {rentMonthName && <span className="text-sm font-semibold text-white">{rentMonthName}</span>}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-[11px] text-gray-400">To landlord</p>
+                  <p className="text-base font-bold tabular-nums text-white">{formatTaka(effectiveLandlordPaid)}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs text-gray-300">
+                <span>
+                  Date: <strong className="font-medium text-white">{paidDateLabel ?? "Recorded"}</strong>
+                  {latestLandlordPayment?.time ? ` · ${formatFinanceTime(latestLandlordPayment.time)}` : ""}
+                </span>
+                {paidByLabel && <span className="text-gray-400">By {paidByLabel}</span>}
+              </div>
+            </div>
+          ) : (
+            <div className="portal-card-subtle mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
+              <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Rent Status</span>
+              <span className="text-sm font-semibold tabular-nums text-amber-200">
+                {landlordPaymentStatus} · {formatTaka(rentPaid)} / {formatTaka(houseRentTarget)}
+              </span>
+            </div>
+          )}
 
           <ContributorBar
             items={rentMembers.map((member) => ({
