@@ -431,9 +431,20 @@ export default function MoneyPage() {
   const bazarContributions = activeRecords(records, "bazar-contribution");
   const backupSummary = calculateBackupFund(records);
   const backupBalance = backupSummary.balance;
+  const latestBackupUseAt = activeRecords(records, "backup-use")
+    .reduce((latest, entry) => Math.max(latest, entry.createdAt), -Infinity);
+  const backupCycleDeposits = activeRecords(records, "backup-deposit")
+    .filter((entry) => entry.createdAt > latestBackupUseAt);
   const backupMonthDeposits = activeRecords(records, "backup-deposit")
     .filter((entry) => entry.monthKey === backupMonthKey)
     .reduce((total, entry) => total + entry.amount, 0);
+  const backupContributors = Array.from(
+    backupCycleDeposits.reduce((map, entry) => {
+      map.set(entry.name, (map.get(entry.name) ?? 0) + entry.amount);
+      return map;
+    }, new Map<string, number>()),
+    ([name, total]) => ({ name, total }),
+  ).filter((entry) => entry.total > 0);
   const hasBazarThisMonth = bazarContributions.some((entry) => {
     return entry.monthKey === rentMonthKey;
   });
@@ -748,22 +759,14 @@ export default function MoneyPage() {
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3">
-            {rentMembers.map((member) => {
-              const total = rentContributions
+          <ContributorBar
+            items={rentMembers.map((member) => ({
+              name: member,
+              total: rentContributions
                 .filter((entry) => entry.name === member)
-                .reduce((sum, entry) => sum + entry.amount, 0);
-              return (
-                <div key={member} className="portal-card-subtle flex min-w-0 flex-col items-center gap-1 rounded-xl p-1.5 text-center">
-                  <MemberAvatar name={member} size="sm" />
-                  <div className="w-full min-w-0">
-                    <p className="truncate text-[10px] text-gray-400 sm:text-xs">{member}</p>
-                    <p className="break-all text-xs font-semibold tabular-nums">{formatTaka(total)}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                .reduce((sum, entry) => sum + entry.amount, 0),
+            }))}
+          />
 
           <button type="button" className="mt-3 rounded-full bg-violet-500 px-4 py-1.5 text-xs font-semibold text-white" onClick={() => setSheet("rent")}>+ Add</button>
           {sheet === "rent" && (
@@ -934,6 +937,7 @@ export default function MoneyPage() {
             </div>
             <p className="mt-2 text-xs text-gray-400">{formatTaka(backupSummary.remaining)} left · {backupMonthKey ? formatMonthKey(backupMonthKey) : "Monthly"} deposited {formatTaka(backupMonthDeposits)}</p>
           </div>
+          <ContributorBar items={backupContributors} />
           <button type="button" className="mt-3 rounded-full bg-violet-500 px-4 py-1.5 text-xs font-semibold text-white" onClick={() => setSheet("backup")}>+ Add</button>
           {sheet === "backup" && (
             <Sheet title="Add to backup" failed={Boolean(storageError)} onClose={() => setSheet(null)}>
@@ -998,6 +1002,23 @@ export default function MoneyPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+function ContributorBar({ items }: { items: Array<{ name: string; total: number }> }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3">
+      {items.map(({ name, total }) => (
+        <div key={name} className="portal-card-subtle flex min-w-0 flex-col items-center gap-1 rounded-xl p-1.5 text-center">
+          <MemberAvatar name={name} size="sm" />
+          <div className="w-full min-w-0">
+            <p className="truncate text-[10px] text-gray-400 sm:text-xs">{name}</p>
+            <p className="break-all text-xs font-semibold tabular-nums">{formatTaka(total)}</p>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
