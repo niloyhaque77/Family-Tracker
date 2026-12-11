@@ -694,3 +694,22 @@ main.compact dialog.sheet form button:not([type]) { justify-self: end; }
 .developer-atmosphere { animation: none; opacity: .5; }
 .developer-portrait-tilt { transform: none !important; }
 .developer-page .animate-ping { animation: none; }
+
+@keyframes memory-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+.memory-kenburns {
+  animation: memory-kenburns 6s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-kenburns {
+    animation: none;
+  }
+}

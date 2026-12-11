@@ -13,7 +13,6 @@ import {
   houseRentTarget,
   removeFinanceRecord,
   visibleRecords,
-  byPerson,
   formatFinanceTime,
   type FinanceCategory,
   type FinanceKind,
@@ -404,8 +403,7 @@ export default function MoneyPage() {
   const [customBackupName, setCustomBackupName] = useState("");
   const [backupAmount, setBackupAmount] = useState("");
   const [backupNote, setBackupNote] = useState("");
-  const [tab, setTab] = useState<"rent" | "bazar" | "backup" | "history">("rent");
-  const [filter, setFilter] = useState("All");
+  const [tab, setTab] = useState<"rent" | "bazar" | "backup">("rent");
   const [editing, setEditing] = useState<EditValues | null>(null);
 
   useEffect(() => {
@@ -652,59 +650,36 @@ export default function MoneyPage() {
             <h2 className="text-sm font-bold">{rentMonthKey ? formatMonthKey(rentMonthKey) : "…"} summary</h2>
             <button type="button" aria-label="Next month" disabled={rentMonthKey >= (currentMonthKey ?? "")} onClick={() => shiftMonth(1)} className="px-3 text-lg disabled:opacity-30">›</button>
           </div>
-          <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
+          <dl className="mt-2 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
             {[
-              ["Rent collected", calculateHouseRent(rentMonthRecords).collected],
-              ["Paid to landlord", calculateHouseRent(rentMonthRecords).paidToLandlord],
-              ["Left to collect", calculateHouseRent(rentMonthRecords).remaining],
+              ["Rent collected", formatTaka(rentCollected)],
+              [
+                "Landlord payment status",
+                rentPaid >= houseRentTarget ? "Paid" : rentPaid > 0 ? `Partial (${formatTaka(rentPaid)})` : "Pending",
+              ],
+              ["Backup in hand", formatTaka(backupBalance)],
+              [
+                "Expenses",
+                formatTaka(
+                  activeRecords(rentMonthRecords, "bazar-contribution").reduce((sum, item) => sum + item.amount, 0),
+                ),
+              ],
             ].map(([label, value]) => (
               <div key={label} className="min-w-0">
                 <dt className="text-[10px] text-gray-400">{label}</dt>
-                <dd className="break-all text-sm font-bold tabular-nums">{formatTaka(Number(value))}</dd>
+                <dd className="break-all text-sm font-bold tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
-          <div className="mt-2 space-y-1 border-t border-white/10 pt-2 text-[11px] text-gray-300">
-            <p><b>Rent:</b> {byPerson(activeRecords(rentMonthRecords, "rent-contribution"))}</p>
-            <p><b>Expenses {formatTaka(activeRecords(rentMonthRecords, "bazar-contribution").reduce((sum, item) => sum + item.amount, 0))}:</b> {byPerson(activeRecords(rentMonthRecords, "bazar-contribution"))}</p>
-            <p><b>Backup now {formatTaka(backupBalance)} / {formatTaka(backupFundTarget)}.</b> Added this month: {byPerson(activeRecords(rentMonthRecords, "backup-deposit"))}</p>
-          </div>
         </section>
 
-        <div role="group" aria-label="Finance sections" className="grid grid-cols-4 gap-1.5">
-          {([["rent", "Rent"], ["bazar", "Expenses"], ["backup", "Backup"], ["history", "History"]] as const).map(([key, label]) => (
+        <div role="group" aria-label="Finance sections" className="grid grid-cols-3 gap-1.5">
+          {([["rent", "Rent"], ["bazar", "Expenses"], ["backup", "Backup"]] as const).map(([key, label]) => (
             <button key={key} type="button" aria-pressed={tab === key} onClick={() => { setTab(key); setEditing(null); }} className={`portal-card-subtle rounded-xl py-2 text-xs font-semibold ${tab === key ? "!border-violet-400 !bg-violet-500/20 text-white" : "text-gray-400"}`}>
               {label}
             </button>
           ))}
         </div>
-
-        <section hidden={tab !== "history"} aria-label="All history" className="portal-card rounded-2xl p-3">
-          <div className="mb-2 flex flex-wrap gap-1.5">
-            {["All", "Rent", "Expenses", "Backup", ...(isAdmin ? ["Admin changes"] : [])].map((name) => (
-              <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)} className={`rounded-full border px-3 py-1 text-[11px] ${filter === name ? "border-violet-400 bg-violet-500/20" : "border-white/10 text-gray-400"}`}>{name}</button>
-            ))}
-          </div>
-          {filter === "Admin changes" && isAdmin ? (
-            records.filter((item) => item.kind === "admin-audit").sort((x, y) => y.createdAt - x.createdAt).map((item) => (
-              <p key={item.id} className="border-t border-white/10 py-1.5 text-xs">{item.note}<span className="block text-[11px] text-gray-400">{item.date} · {item.time}</span></p>
-            ))
-          ) : (
-            <HistoryTable
-                entries={(["House Rent", "Bazar", "Backup Fund"] as const)
-                .filter((category) => filter === "All" || category === ({ Rent: "House Rent", Expenses: "Bazar", Backup: "Backup Fund" } as Record<string, string>)[filter])
-                .flatMap((category) => historyFor(category))
-                .sort((x, y) => y.createdAt - x.createdAt)}
-                isAdmin={isAdmin}
-                editing={editing}
-                onEdit={beginEdit}
-                onDelete={deleteEntry}
-                onEditChange={onEditChange}
-                onSave={saveEdit}
-                onCancel={() => setEditing(null)}
-              />
-          )}
-        </section>
 
         {!ready && (
           <p className="portal-card rounded-2xl p-4 text-sm text-gray-400">Loading saved financial records…</p>

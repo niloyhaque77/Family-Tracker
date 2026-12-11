@@ -1,12 +1,36 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type MemoryPhoto = { src: string; title: string };
 
 export default function SharedMemories({ photos }: { photos: MemoryPhoto[] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<MemoryPhoto | null>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const safeIndex = photos.length > 0 ? activeIndex % photos.length : 0;
+  const activePhoto = photos[safeIndex];
+
+  const goNext = useCallback(() => {
+    if (photos.length <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % photos.length);
+  }, [photos.length]);
+
+  const goPrev = useCallback(() => {
+    if (photos.length <= 1) return;
+    setActiveIndex((prev) => (prev - 1 + photos.length) % photos.length);
+  }, [photos.length]);
+
+  useEffect(() => {
+    if (photos.length <= 1 || paused || selectedPhoto) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % photos.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [photos.length, paused, selectedPhoto]);
 
   useEffect(() => {
     if (!selectedPhoto) return;
@@ -24,8 +48,15 @@ export default function SharedMemories({ photos }: { photos: MemoryPhoto[] }) {
 
   return (
     <>
-      <section aria-labelledby="memories-heading" className="portal-card rounded-xl p-3">
-        <h2 id="memories-heading" className="scroll-mt-28 text-sm font-semibold">Our Memories</h2>
+      <section aria-labelledby="memories-heading" className="portal-card rounded-2xl p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="memories-heading" className="scroll-mt-28 text-sm font-semibold sm:text-base">Our Memories</h2>
+          {photos.length > 1 && (
+            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] tabular-nums text-gray-300">
+              {safeIndex + 1} / {photos.length}
+            </span>
+          )}
+        </div>
 
         {photos.length === 0 ? (
           <div className="mt-2 flex flex-col items-center justify-center rounded-2xl border border-dashed border-cyan-200/20 bg-gradient-to-br from-cyan-400/[0.05] to-violet-400/[0.04] px-3 py-3 text-center text-gray-400">
@@ -35,26 +66,107 @@ export default function SharedMemories({ photos }: { photos: MemoryPhoto[] }) {
             </span>
           </div>
         ) : (
-          <div className="mt-2 flex gap-2 overflow-x-auto" data-swipe-ignore style={{ touchAction: "pan-x pan-y" }}>
-            {photos.map((photo) => (
-              <article key={photo.src} className="w-28 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSelectedPhoto(photo)}
-                  className="group relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-black/30 text-left focus:outline-none focus:ring-2 focus:ring-violet-300"
-                  aria-label={`Open ${photo.title}`}
-                >
-                  <Image
-                    src={photo.src}
-                    alt={photo.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition duration-500 group-hover:scale-[1.03]"
-                  />
-                </button>
-                <h3 className="mt-1 truncate text-[11px] text-gray-300">{photo.title}</h3>
-              </article>
-            ))}
+          <div
+            className="mt-2.5 space-y-2.5"
+            data-swipe-ignore
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+          >
+            <div
+              className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-black/40 sm:aspect-[16/10]"
+              onTouchStart={(event) => {
+                setPaused(true);
+                touchStartX.current = event.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(event) => {
+                const startX = touchStartX.current;
+                const endX = event.changedTouches[0]?.clientX ?? null;
+                touchStartX.current = null;
+                setPaused(false);
+                if (startX === null || endX === null) return;
+                const delta = endX - startX;
+                if (Math.abs(delta) < 36) return;
+                if (delta < 0) goNext();
+                else goPrev();
+              }}
+            >
+              {photos.map((photo, index) => {
+                const isActive = index === safeIndex;
+                return (
+                  <button
+                    key={photo.src}
+                    type="button"
+                    onClick={() => setSelectedPhoto(photo)}
+                    aria-label={`Open ${photo.title}`}
+                    aria-hidden={!isActive}
+                    tabIndex={isActive ? 0 : -1}
+                    className={`absolute inset-0 block h-full w-full text-left transition-opacity duration-700 ease-out focus:outline-none focus:ring-2 focus:ring-violet-300 ${
+                      isActive ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0"
+                    }`}
+                  >
+                    <Image
+                      src={photo.src}
+                      alt={photo.title}
+                      fill
+                      priority={index === 0}
+                      sizes="(max-width: 640px) 100vw, 896px"
+                      className={`object-cover ${isActive ? "memory-kenburns" : ""}`}
+                    />
+                  </button>
+                );
+              })}
+
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3.5 pb-3 pt-10">
+                <p className="truncate text-sm font-semibold text-white drop-shadow sm:text-base">
+                  {activePhoto?.title}
+                </p>
+              </div>
+
+              {photos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={goPrev}
+                    aria-label="Previous memory"
+                    className="absolute left-2.5 top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/50 text-lg text-white backdrop-blur-sm transition hover:bg-black/75 active:scale-95"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    aria-label="Next memory"
+                    className="absolute right-2.5 top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/50 text-lg text-white backdrop-blur-sm transition hover:bg-black/75 active:scale-95"
+                  >
+                    ›
+                  </button>
+                </>
+              )}
+            </div>
+
+            {photos.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-0.5" style={{ touchAction: "pan-x pan-y" }}>
+                {photos.map((photo, index) => {
+                  const isActive = index === safeIndex;
+                  return (
+                    <button
+                      key={photo.src}
+                      type="button"
+                      onClick={() => setActiveIndex(index)}
+                      aria-label={`Show ${photo.title}`}
+                      aria-pressed={isActive}
+                      className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-xl border transition duration-300 ${
+                        isActive
+                          ? "scale-105 border-violet-400 ring-2 ring-violet-400/50"
+                          : "border-white/10 opacity-60 hover:opacity-90"
+                      }`}
+                    >
+                      <Image src={photo.src} alt={photo.title} fill sizes="64px" className="object-cover" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </section>
